@@ -1,7 +1,8 @@
 baseURL: https://magiskxzy.org
-languageCode: en
-DefaultContentLanguage: en
-title: Website of Jane Doe
+languageCode: zh-cn
+defaultContentLanguage: zh-cn
+contentDir: content/english
+title: 紫皞
 theme: "anatole"
 summarylength: 10
 enableEmoji: yes
@@ -14,8 +15,6 @@ markup:
   goldmark:
     renderer:
       unsafe: yes
-    extensions:
-      math: yes  
 taxonomies:
   category: categories
   series: series
@@ -29,6 +28,3 @@ related:
       weight: 80
   threshold: 80
   toLower: yes
-output:
-  blogdown::html_page:   # 或 blogdown::html_document2
-    toc: false

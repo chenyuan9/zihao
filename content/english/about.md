@@ -1,11 +1,7 @@
 ---
-aliases:
-- about-us
-- about-hugo
-- contact
-author: Hugo Authors
+author: magisk
 date: "2023-01-01"
-title: About
+title: 关于
 ---
 
 #### 欢迎你来到这里，我会对我的博客文件夹命名作出一些解释∠( ᐛ 」∠)_  

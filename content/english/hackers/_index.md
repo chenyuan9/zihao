@@ -1,12 +1,4 @@
 ---
-aliases:
-- posts
-- articles
-- blog
-- showcase
-- docs
-author: Hugo Authors
-tags:
-- index
-title: Hackers
+title: "兰台"
+author: "magisk"
 ---
