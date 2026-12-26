@@ -175,15 +175,65 @@
     audio.preload = 'metadata';
     audio.src = url || '';
     var pendingSeekRatio = null;
+    var blobUrl = null;
+    var blobLoading = false;
+    var destroyed = false;
+
+    function isRangeSeekable(targetSec) {
+      try {
+        for (var i = 0; i < audio.seekable.length; i += 1) {
+          if (targetSec >= audio.seekable.start(i) && targetSec <= audio.seekable.end(i)) {
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function upgradeToSeekableBlob(targetRatio) {
+      pendingSeekRatio = targetRatio;
+      if (blobUrl || blobLoading || !url || !window.fetch || !window.URL || !URL.createObjectURL) {
+        return;
+      }
+      blobLoading = true;
+      var shouldResume = !audio.paused;
+      fetch(url)
+        .then(function (resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.blob();
+        })
+        .then(function (blob) {
+          blobLoading = false;
+          if (destroyed) return;
+          blobUrl = URL.createObjectURL(blob);
+          var mutedState = audio.muted;
+          var volState = audio.volume;
+          audio.src = blobUrl;
+          audio.muted = mutedState;
+          audio.volume = volState;
+          audio.load();
+          if (shouldResume) {
+            audio.play().catch(function () {});
+          }
+        })
+        .catch(function () {
+          blobLoading = false;
+        });
+    }
 
     audio.addEventListener('loadedmetadata', function () {
       if (pendingSeekRatio !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
-        audio.currentTime = pendingSeekRatio * audio.duration;
+        var target = pendingSeekRatio * audio.duration;
         pendingSeekRatio = null;
+        audio.currentTime = target;
       }
       callbacks.onTime(audio.currentTime || 0, audio.duration || 0);
     });
     audio.addEventListener('timeupdate', function () {
+      if (blobLoading && pendingSeekRatio !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
+        callbacks.onTime(pendingSeekRatio * audio.duration, audio.duration);
+        return;
+      }
       callbacks.onTime(audio.currentTime || 0, audio.duration || 0);
     });
     audio.addEventListener('ended', function () {
@@ -202,9 +252,27 @@
       },
       seek: function (ratio) {
         var clamped = Math.max(0, Math.min(1, ratio));
+        if (blobLoading) {
+          pendingSeekRatio = clamped;
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            callbacks.onTime(clamped * audio.duration, audio.duration);
+          }
+          return;
+        }
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          var target = clamped * audio.duration;
+          var seekableOk = isRangeSeekable(target);
+          if (seekableOk) {
+            audio.currentTime = target;
+          }
+          /* Some CDNs/previews serve cold MP3 as HTTP 200 without byte-range support;
+             Chromium snaps currentTime back to 0. Seamlessly upgrade to an in-memory Blob URL. */
+          if (!seekableOk || (target > 1 && Math.abs((audio.currentTime || 0) - target) > 2)) {
+            callbacks.onTime(target, audio.duration);
+            upgradeToSeekableBlob(clamped);
+            return;
+          }
           pendingSeekRatio = null;
-          audio.currentTime = clamped * audio.duration;
           callbacks.onTime(audio.currentTime || 0, audio.duration || 0);
         } else {
           pendingSeekRatio = clamped;
@@ -220,15 +288,21 @@
         return audio.duration || 0;
       },
       getCurrentRatio: function () {
+        if (pendingSeekRatio !== null) return pendingSeekRatio;
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
           return Math.max(0, Math.min(1, (audio.currentTime || 0) / audio.duration));
         }
-        return pendingSeekRatio !== null ? pendingSeekRatio : 0;
+        return 0;
       },
       destroy: function () {
+        destroyed = true;
         audio.pause();
         audio.removeAttribute('src');
         audio.load();
+        if (blobUrl && window.URL && URL.revokeObjectURL) {
+          URL.revokeObjectURL(blobUrl);
+          blobUrl = null;
+        }
       }
     };
   }
