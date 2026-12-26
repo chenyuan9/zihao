@@ -15,7 +15,9 @@
 
 #TableOfContents li a {
   display: inherit;
-  color: $info;
+  @include themed() {
+    color: t('info');
+  }
 }
 
 #TableOfContents li a:hover {

@@ -1,10 +1,12 @@
 $themes: (
   light: (
     accent: $accent--lightmode,
+    sidebar-bg: $sidebar-bg--lightmode,
     primary: $primary--lightmode,
     primary-light: $primary-light--lightmode,
     primary-lighter: $primary-lighter--lightmode,
-    info: $info,
+    surface: $surface--lightmode,
+    info: $info--lightmode,
     shadow: $shadow--lightmode,
     border: 1px solid $primary-lighter--lightmode,
     alert: $warning,
@@ -14,10 +16,12 @@ $themes: (
   ),
   dark: (
     accent: $accent--darkmode,
+    sidebar-bg: $sidebar-bg--darkmode,
     primary: $primary--darkmode,
     primary-light: $primary-light--darkmode,
     primary-lighter: $primary-lighter--darkmode,
-    info: $info,
+    surface: $surface--darkmode,
+    info: $info--darkmode,
     shadow: $shadow--darkmode,
     border: 1px solid $primary-lighter--darkmode,
     alert: $warning,

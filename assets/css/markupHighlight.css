@@ -1,7 +1,7 @@
 :root {
   /* Light -> monokailight */
   --chr-def-color: #272822;
-  --chr-def-bg-color: #fafafa;
+  --chr-def-bg-color: #edf3f2;
   --chr-err-color: #960050;
   --chr-err-bg-color: #960050;
   --chr-hl-bg-color: #ffffcc;
@@ -69,7 +69,7 @@
 :root.theme--dark {
   /* Dark -> monokai */
   --chr-def-color: #f8f8f2;
-  --chr-def-bg-color: #272822;
+  --chr-def-bg-color: #1c2420;
   --chr-err-color: #960050;
   --chr-err-bg-color: #1e0010;
   --chr-hl-bg-color: #ffffcc;
