@@ -110,15 +110,26 @@
 
     return {
       play: function () {
-        ensureCtx();
-        if (currentTime >= cfg.duration) {
-          currentTime = 0;
-          stepIndex = 0;
+        var ac = ensureCtx();
+        var startPlayback = function () {
+          if (currentTime >= cfg.duration) {
+            currentTime = 0;
+            stepIndex = 0;
+          }
+          playing = true;
+          lastTick = 0;
+          nextNoteAt = currentTime;
+          rafId = window.requestAnimationFrame(tick);
+        };
+        if (ac && ac.state === 'suspended') {
+          return ac.resume().then(function () {
+            if (ac.state !== 'running') {
+              return Promise.reject(new Error('Autoplay blocked'));
+            }
+            startPlayback();
+          });
         }
-        playing = true;
-        lastTick = 0;
-        nextNoteAt = currentTime;
-        rafId = window.requestAnimationFrame(tick);
+        startPlayback();
         return Promise.resolve();
       },
       pause: function () {
@@ -358,22 +369,59 @@
       }
     }
 
-    function play() {
+    var userPaused = false;
+    var unlockArmed = false;
+
+    function disarmAutoplayUnlock() {
+      if (!unlockArmed) return;
+      unlockArmed = false;
+      document.removeEventListener('pointerdown', onFirstGesture, true);
+      document.removeEventListener('keydown', onFirstGesture, true);
+    }
+
+    function onFirstGesture(e) {
+      disarmAutoplayUnlock();
+      if (userPaused || isPlaying) return;
+      if (e && e.target && e.target.closest && e.target.closest('#mplayer-play, .mobile-bar__player, .mcard__play-btn')) {
+        return;
+      }
+      play(false);
+    }
+
+    function armAutoplayUnlock() {
+      if (unlockArmed || userPaused) return;
+      unlockArmed = true;
+      document.addEventListener('pointerdown', onFirstGesture, true);
+      document.addEventListener('keydown', onFirstGesture, true);
+    }
+
+    function play(isAutoAttempt) {
       if (!engine) return;
+      if (!isAutoAttempt) {
+        userPaused = false;
+        disarmAutoplayUnlock();
+      }
       claimPlayback(controller);
       var p = engine.play();
       if (p && typeof p.then === 'function') {
         p.then(function () {
+          disarmAutoplayUnlock();
           setPlayingUI(true);
         }).catch(function () {
           setPlayingUI(false);
+          if (isAutoAttempt && !userPaused) {
+            armAutoplayUnlock();
+          }
         });
       } else {
+        disarmAutoplayUnlock();
         setPlayingUI(true);
       }
     }
 
     function pause() {
+      userPaused = true;
+      disarmAutoplayUnlock();
       if (engine) engine.pause();
       setPlayingUI(false);
     }
@@ -402,6 +450,7 @@
     queuePos = 0;
     loadTrack(queue[queuePos], false);
     bindMobileButtons(document);
+    play(true);
   }
 
   /* ---------- 2. Single-Article Inline Music Shortcode Cards ---------- */
@@ -519,8 +568,9 @@
     var nav = mainEl.querySelector('nav');
     burgers.forEach(function (burger) {
       burger.addEventListener('click', function () {
-        burger.classList.toggle('nav--active');
-        if (nav) nav.classList.toggle('nav--active');
+        var opened = burger.classList.toggle('nav--active');
+        burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        if (nav) nav.classList.toggle('nav--active', opened);
       });
     });
 
