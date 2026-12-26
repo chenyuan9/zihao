@@ -1,0 +1,41 @@
+{{- $playlist := site.Data.playlist -}}
+{{- if and $playlist $playlist.enabled $playlist.tracks -}}
+  {{- $first := index $playlist.tracks 0 -}}
+  <div
+    class="mplayer"
+    id="mplayer"
+    data-tracks="{{ $playlist.tracks | jsonify }}"
+    aria-label="Music Player"
+  >
+    <div class="mplayer__main">
+      <div class="mplayer__cover" id="mplayer-cover" title="{{ $first.title }}" aria-hidden="true">
+        {{- if $first.cover -}}
+          <img src="{{ $first.cover }}" alt="{{ $first.title }}" loading="lazy" decoding="async" />
+        {{- else -}}
+          <i class="fas fa-compact-disc mplayer__disc-icon"></i>
+        {{- end -}}
+      </div>
+      <div class="mplayer__actions">
+        <button type="button" class="mplayer__play-btn" id="mplayer-play" aria-label="播放或暂停" title="播放 / 暂停">
+          <i class="fas fa-play" id="mplayer-play-icon"></i>
+        </button>
+        <button type="button" class="mplayer__vol-btn" id="mplayer-mute" aria-label="静音切换" title="音量 / 静音">
+          <i class="fas fa-volume-up" id="mplayer-mute-icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="mplayer__progress"
+      id="mplayer-progress"
+      role="slider"
+      aria-label="播放进度"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      tabindex="0"
+    >
+      <div class="mplayer__progress-bar" id="mplayer-progress-bar"></div>
+    </div>
+  </div>
+{{- end -}}
