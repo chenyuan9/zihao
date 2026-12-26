@@ -37,6 +37,18 @@
     integrity="{{ $playerJS.Data.Integrity }}"
     crossorigin="anonymous"
   ></script>
+  {{- $seasonal := site.Data.seasonal -}}
+  {{- if and $seasonal $seasonal.enabled (ne $seasonal.mode "off") -}}
+    {{- $snowJS := resources.Get "js/seasonal-snow.js" | resources.Minify | resources.Fingerprint -}}
+    <script
+      defer
+      type="text/javascript"
+      src="{{ $snowJS.RelPermalink }}"
+      integrity="{{ $snowJS.Data.Integrity }}"
+      crossorigin="anonymous"
+      data-seasonal-mode="{{ $seasonal.mode | default "auto" }}"
+    ></script>
+  {{- end -}}
   {{- with .context.Site.Config.Services.GoogleAnalytics.ID -}}
     {{- template "_internal/google_analytics.html" $.context -}}
   {{- end -}}
