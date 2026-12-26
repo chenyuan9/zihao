@@ -80,8 +80,8 @@
     function updateToggleUI() {
       toggleBtn.classList.toggle('is-active', active);
       toggleBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      toggleBtn.setAttribute('aria-label', active ? '鍏抽棴鍐椋橀洩鐗规晥' : '寮€鍚啲瀛ｉ闆壒鏁?);
-      toggleBtn.title = active ? '鍏抽棴鍐椋橀洩' : '寮€鍚啲瀛ｉ闆?;
+      toggleBtn.setAttribute('aria-label', active ? '关闭冬季飘雪特效' : '开启冬季飘雪特效');
+      toggleBtn.title = active ? '关闭冬季飘雪' : '开启冬季飘雪';
       document.body.classList.toggle('is-seasonal-snow', active);
     }
 
