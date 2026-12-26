@@ -1,28 +1,238 @@
-.navbar-burger {
-  cursor: pointer;
-  display: block;
-  height: 3.25rem;
-  position: relative;
-  width: 3.25rem;
-  margin-left: auto;
-  padding: 6px;
-  &__line {
+/* ---------- Mobile / Portrait Top Bar ---------- */
+.mobile-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 58px;
+  padding: 0 10px 0 14px;
+  box-sizing: border-box;
+
+  @include themed() {
+    border-bottom: t('border');
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    min-width: 0;
+    flex: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+
+    .is-article-page & {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &__avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
     display: block;
-    height: 1px;
-    left: calc(50% - 8px);
-    position: absolute;
-    transform-origin: center;
-    transition-duration: 86ms;
-    transition-property: background-color, opacity, transform;
-    transition-timing-function: ease-out;
-    width: 16px;
+    flex-shrink: 0;
 
     @include themed() {
-      background-color: t('primary');
+      border: t('border');
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    line-height: 1.15;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @include themed() {
+      color: t('primary');
+    }
+  }
+
+  &__bio {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.78;
+
+    @include themed() {
+      color: t('primary-light');
+    }
+  }
+
+  &__controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Portrait circular poster music button (tap poster to play/pause) */
+  &__player {
+    width: 36px;
+    height: 36px;
+    padding: 2px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    transition: transform 0.15s ease;
+
+    .theme--light & {
+      background: conic-gradient(#6a7f90 var(--mp-pct, 0%), rgba(91, 110, 125, 0.18) 0);
+    }
+
+    .theme--dark & {
+      background: conic-gradient(#7d96a8 var(--mp-pct, 0%), rgba(142, 164, 179, 0.22) 0);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &-cover {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .theme--light & {
+        background-color: #f4f6f8;
+        color: #5b6e7d;
+      }
+
+      .theme--dark & {
+        background-color: #243033;
+        color: #8ea4b3;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    &-disc {
+      font-size: 1.85rem;
+    }
+
+    &.is-playing &-cover {
+      animation: mplayer-spin 14s linear infinite;
+    }
+  }
+
+  &__theme {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    cursor: pointer;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-size: 1.8rem;
+    }
+
+    .theme--light & a {
+      color: #5b6e7d;
+    }
+
+    .theme--dark & a {
+      color: #8ea4b3;
+    }
+  }
+
+  @include desktop {
+    display: none;
+  }
+}
+
+/* Enlarged 44x44 tap-friendly hamburger menu button */
+.navbar-burger {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  width: 44px;
+  position: relative;
+  border-radius: 10px;
+  box-sizing: border-box;
+  transition: background-color 0.18s ease;
+
+  .theme--light & {
+    background-color: rgba(91, 110, 125, 0.06);
+
+    &:hover,
+    &.nav--active {
+      background-color: rgba(91, 110, 125, 0.12);
+    }
+  }
+
+  .theme--dark & {
+    background-color: rgba(142, 164, 179, 0.09);
+
+    &:hover,
+    &.nav--active {
+      background-color: rgba(142, 164, 179, 0.16);
+    }
+  }
+
+  &__line {
+    display: block;
+    height: 2px;
+    width: 22px;
+    border-radius: 2px;
+    left: calc(50% - 11px);
+    position: absolute;
+    transform-origin: center;
+    transition-duration: 140ms;
+    transition-property: background-color, opacity, transform;
+    transition-timing-function: ease-out;
+
+    .theme--light & {
+      background-color: #5b6e7d;
+    }
+
+    .theme--dark & {
+      background-color: #8ea4b3;
     }
 
     &:nth-child(1) {
-      top: calc(50% - 6px);
+      top: calc(50% - 7px);
     }
 
     &:nth-child(2) {
@@ -30,11 +240,67 @@
     }
 
     &:nth-child(3) {
-      top: calc(50% + 4px);
+      top: calc(50% + 5px);
+    }
+  }
+
+  &.nav--active &__line {
+    &:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+    }
+
+    &:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
     }
   }
 
   @include desktop {
     display: none;
+  }
+}
+
+/* Portrait layout rules: hide duplicate theme item & wide sidebar player (circular poster lives in .mobile-bar) */
+@media screen and (max-width: 960px) {
+  .header {
+    z-index: 10;
+  }
+
+  .nav__list-item--theme {
+    display: none;
+  }
+
+  .sidebar {
+    margin-top: 58px;
+  }
+
+  .mplayer {
+    display: none;
+  }
+}
+
+/* ---------- Article Page Focus Mode ---------- */
+/* Hide 5 social icon buttons on article pages (desktop & portrait) */
+.is-article-page .sidebar__list {
+  display: none;
+}
+
+/* On portrait article pages, profile + bio sit in top-left and player sits in top-right, so sidebar collapses completely */
+@media screen and (max-width: 960px) {
+  .is-article-page {
+    .wrapper__sidebar {
+      display: none;
+    }
+
+    .wrapper__main {
+      padding-top: 58px;
+    }
+
+    .post {
+      margin-top: 18px;
+    }
   }
 }

@@ -1,0 +1,12 @@
+{{ $enableMediumZoom := default true (.Site.Params.enableMediumZoom) }}
+{{- if eq $enableMediumZoom true -}}
+  {{ $js := resources.Get "js/image-lightbox.js" }}
+  {{ $secureJS := $js | resources.Minify | resources.Fingerprint }}
+  <script
+    defer
+    type="text/javascript"
+    src="{{ $secureJS.RelPermalink }}"
+    integrity="{{ $secureJS.Data.Integrity }}"
+    crossorigin="anonymous"
+  ></script>
+{{- end -}}

@@ -14,25 +14,20 @@ const setThemeStyle = (style) => {
 };
 
 const switchTheme = () => {
-  const currThemeStyle = getStoredThemeStyle();
-  switch (currThemeStyle) {
-    case 'light':
-      setThemeStyle('dark');
-      break;
-    case 'dark':
-      setThemeStyle('light');
-      break;
-    default:
-      setThemeStyle('light');
-      break;
-  }
+  const isDark = document.documentElement.classList.contains('theme--dark');
+  setThemeStyle(isDark ? 'light' : 'dark');
 };
+window.switchTheme = switchTheme;
 
 document.addEventListener(
   'DOMContentLoaded',
   () => {
-    const themeSwitcher = document.querySelector('.themeswitch');
-    themeSwitcher.addEventListener('click', switchTheme, false);
+    const themeSwitchers = document.querySelectorAll('.themeswitch');
+    themeSwitchers.forEach((btn) => {
+      if (btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', switchTheme, false);
+    });
   },
   false,
 );

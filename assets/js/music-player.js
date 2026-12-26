@@ -110,15 +110,26 @@
 
     return {
       play: function () {
-        ensureCtx();
-        if (currentTime >= cfg.duration) {
-          currentTime = 0;
-          stepIndex = 0;
+        var ac = ensureCtx();
+        var startPlayback = function () {
+          if (currentTime >= cfg.duration) {
+            currentTime = 0;
+            stepIndex = 0;
+          }
+          playing = true;
+          lastTick = 0;
+          nextNoteAt = currentTime;
+          rafId = window.requestAnimationFrame(tick);
+        };
+        if (ac && ac.state === 'suspended') {
+          return ac.resume().then(function () {
+            if (ac.state !== 'running') {
+              return Promise.reject(new Error('Autoplay blocked'));
+            }
+            startPlayback();
+          });
         }
-        playing = true;
-        lastTick = 0;
-        nextNoteAt = currentTime;
-        rafId = window.requestAnimationFrame(tick);
+        startPlayback();
         return Promise.resolve();
       },
       pause: function () {
@@ -242,7 +253,42 @@
     var currentIndex = 0;
     var isPlaying = false;
     var isMuted = false;
+    var lastPct = 0;
     var engine = null;
+
+    function syncMobileButtons() {
+      var track = tracks[currentIndex] || {};
+      var btns = document.querySelectorAll('.mobile-bar__player');
+      btns.forEach(function (btn) {
+        btn.classList.toggle('is-playing', isPlaying);
+        btn.style.setProperty('--mp-pct', lastPct.toFixed(1) + '%');
+        btn.title = (track.title ? track.title + ' · ' : '') + (isPlaying ? '点击暂停' : '点击播放');
+        var cov = btn.querySelector('.mobile-bar__player-cover');
+        if (cov && btn.dataset.coverTrack !== String(currentIndex)) {
+          btn.dataset.coverTrack = String(currentIndex);
+          if (track.cover) {
+            cov.innerHTML = '<img src="' + track.cover + '" alt="' + (track.title || '') + '" loading="lazy" />';
+          } else {
+            cov.innerHTML = '<i class="fas fa-compact-disc mobile-bar__player-disc"></i>';
+          }
+        }
+      });
+    }
+
+    function bindMobileButtons(scope) {
+      var btns = (scope || document).querySelectorAll('.mobile-bar__player');
+      btns.forEach(function (btn) {
+        if (btn.dataset.mpBound === '1') return;
+        btn.dataset.mpBound = '1';
+        btn.addEventListener('click', function () {
+          if (isPlaying) pause();
+          else play();
+        });
+      });
+      syncMobileButtons();
+    }
+
+    window.__mplayerBindMobile = bindMobileButtons;
 
     function buildShuffledQueue(avoidFirst) {
       var arr = [];
@@ -271,6 +317,7 @@
       isPlaying = playing;
       root.classList.toggle('is-playing', playing);
       elPlayIcon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+      syncMobileButtons();
     }
 
     function updateCover(coverUrl, title) {
@@ -296,8 +343,10 @@
       engine = createTrackPlayer(track.url, {
         onTime: function (cur, dur) {
           var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+          lastPct = pct;
           elProgressBar.style.width = pct.toFixed(2) + '%';
           elProgress.setAttribute('aria-valuenow', String(Math.round(pct)));
+          syncMobileButtons();
         },
         onEnded: function () {
           queuePos += 1;
@@ -320,22 +369,59 @@
       }
     }
 
-    function play() {
+    var userPaused = false;
+    var unlockArmed = false;
+
+    function disarmAutoplayUnlock() {
+      if (!unlockArmed) return;
+      unlockArmed = false;
+      document.removeEventListener('pointerdown', onFirstGesture, true);
+      document.removeEventListener('keydown', onFirstGesture, true);
+    }
+
+    function onFirstGesture(e) {
+      disarmAutoplayUnlock();
+      if (userPaused || isPlaying) return;
+      if (e && e.target && e.target.closest && e.target.closest('#mplayer-play, .mobile-bar__player, .mcard__play-btn')) {
+        return;
+      }
+      play(false);
+    }
+
+    function armAutoplayUnlock() {
+      if (unlockArmed || userPaused) return;
+      unlockArmed = true;
+      document.addEventListener('pointerdown', onFirstGesture, true);
+      document.addEventListener('keydown', onFirstGesture, true);
+    }
+
+    function play(isAutoAttempt) {
       if (!engine) return;
+      if (!isAutoAttempt) {
+        userPaused = false;
+        disarmAutoplayUnlock();
+      }
       claimPlayback(controller);
       var p = engine.play();
       if (p && typeof p.then === 'function') {
         p.then(function () {
+          disarmAutoplayUnlock();
           setPlayingUI(true);
         }).catch(function () {
           setPlayingUI(false);
+          if (isAutoAttempt && !userPaused) {
+            armAutoplayUnlock();
+          }
         });
       } else {
+        disarmAutoplayUnlock();
         setPlayingUI(true);
       }
     }
 
     function pause() {
+      userPaused = true;
+      disarmAutoplayUnlock();
       if (engine) engine.pause();
       setPlayingUI(false);
     }
@@ -363,6 +449,8 @@
     queue = buildShuffledQueue();
     queuePos = 0;
     loadTrack(queue[queuePos], false);
+    bindMobileButtons(document);
+    play(true);
   }
 
   /* ---------- 2. Single-Article Inline Music Shortcode Cards ---------- */
@@ -480,17 +568,24 @@
     var nav = mainEl.querySelector('nav');
     burgers.forEach(function (burger) {
       burger.addEventListener('click', function () {
-        burger.classList.toggle('nav--active');
-        if (nav) nav.classList.toggle('nav--active');
+        var opened = burger.classList.toggle('nav--active');
+        burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        if (nav) nav.classList.toggle('nav--active', opened);
       });
     });
 
-    var themeBtn = mainEl.querySelector('.themeswitch');
-    if (themeBtn && typeof window.switchTheme === 'function') {
-      themeBtn.addEventListener('click', window.switchTheme, false);
+    var themeBtns = mainEl.querySelectorAll('.themeswitch');
+    if (typeof window.switchTheme === 'function') {
+      themeBtns.forEach(function (btn) {
+        if (btn.dataset.themeBound === '1') return;
+        btn.dataset.themeBound = '1';
+        btn.addEventListener('click', window.switchTheme, false);
+      });
     }
 
-    if (typeof window.mediumZoom === 'function') {
+    if (typeof window.initImageLightbox === 'function') {
+      window.initImageLightbox(mainEl);
+    } else if (typeof window.mediumZoom === 'function') {
       window.mediumZoom(mainEl.querySelectorAll('div.post__content img'));
     }
 
@@ -513,6 +608,9 @@
     });
 
     initInlinePlayers(mainEl);
+    if (typeof window.__mplayerBindMobile === 'function') {
+      window.__mplayerBindMobile(mainEl);
+    }
   }
 
   function shouldInterceptLink(anchor, event) {
@@ -556,6 +654,9 @@
 
         mainEl.className = nextMain.className;
         mainEl.innerHTML = nextMain.innerHTML;
+        var isArticle = nextMain.getAttribute('data-is-article') === 'true';
+        mainEl.setAttribute('data-is-article', isArticle ? 'true' : 'false');
+        document.body.classList.toggle('is-article-page', isArticle);
         document.title = doc.title || document.title;
 
         if (pushState) {
