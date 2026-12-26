@@ -4,9 +4,9 @@ DefaultContentLanguage: en
 title: Website of Jane Doe
 theme: "anatole"
 summarylength: 10
-enableEmoji: yes
-enableRobotsTXT: yes
-localizedDates: no
+enableEmoji: true
+enableRobotsTXT: true
+localizedDates: false
 markup:
   highlight:
     noClasses: false
@@ -14,17 +14,17 @@ markup:
     guessSyntax: true
   goldmark:
     renderer:
-      unsafe: yes
+      unsafe: true
 taxonomies:
   category: categories
   series: series
   tag: tags
 related:
-  includeNewer: yes
+  includeNewer: true
   indices:
     - name: keywords
       weight: 100
     - name: tags
       weight: 80
   threshold: 80
-  toLower: yes
+  toLower: true
