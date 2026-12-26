@@ -7,6 +7,37 @@
   }
 }
 
+$slate-btn--light: #5b6e7d;
+$slate-btn-hover--light: #475866;
+$slate-muted--light: #748796;
+$slate-accent--light: #6a7f90;
+
+$slate-btn--dark: #8ea4b3;
+$slate-btn-hover--dark: #a6bac8;
+$slate-muted--dark: #889ca9;
+$slate-accent--dark: #7d96a8;
+
+/* Align sidebar social icon buttons with the slate blue-gray palette */
+.sidebar__list-item a {
+  transition: color 0.18s ease;
+
+  .theme--light & {
+    color: $slate-btn--light;
+
+    &:hover {
+      color: $slate-btn-hover--light;
+    }
+  }
+
+  .theme--dark & {
+    color: $slate-btn--dark;
+
+    &:hover {
+      color: $slate-btn-hover--dark;
+    }
+  }
+}
+
 /* ---------- Sidebar Global Music Player (Ultra-Minimalist) ---------- */
 .mplayer {
   width: 186px;
@@ -23,11 +54,11 @@
   }
 
   .theme--light & {
-    background-color: rgba(0, 0, 0, 0.025);
+    background-color: rgba(91, 110, 125, 0.04);
   }
 
   .theme--dark & {
-    background-color: rgba(255, 255, 255, 0.04);
+    background-color: rgba(142, 164, 179, 0.07);
   }
 
   &__main {
@@ -50,15 +81,16 @@
 
     @include themed() {
       border: t('border');
-      color: t('info');
     }
 
     .theme--light & {
-      background-color: rgba(0, 0, 0, 0.04);
+      background-color: rgba(91, 110, 125, 0.08);
+      color: $slate-accent--light;
     }
 
     .theme--dark & {
-      background-color: rgba(255, 255, 255, 0.06);
+      background-color: rgba(142, 164, 179, 0.1);
+      color: $slate-accent--dark;
     }
 
     img {
@@ -94,16 +126,26 @@
     align-items: center;
     justify-content: center;
     font-size: 1.25rem;
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.15s ease, background-color 0.18s ease;
 
-    @include themed() {
-      background-color: t('primary');
-      color: t('accent');
+    .theme--light & {
+      background-color: $slate-btn--light;
+      color: #ffffff;
+
+      &:hover {
+        background-color: $slate-btn-hover--light;
+        transform: scale(1.06);
+      }
     }
 
-    &:hover {
-      transform: scale(1.06);
-      opacity: 0.92;
+    .theme--dark & {
+      background-color: $slate-btn--dark;
+      color: #1c2428;
+
+      &:hover {
+        background-color: $slate-btn-hover--dark;
+        transform: scale(1.06);
+      }
     }
   }
 
@@ -120,14 +162,21 @@
     font-size: 1.4rem;
     transition: color 0.18s ease;
 
-    @include themed() {
-      color: t('primary-light');
+    .theme--light & {
+      color: $slate-muted--light;
+
+      &:hover,
+      &.is-muted {
+        color: $slate-btn-hover--light;
+      }
     }
 
-    &:hover,
-    &.is-muted {
-      @include themed() {
-        color: t('info');
+    .theme--dark & {
+      color: $slate-muted--dark;
+
+      &:hover,
+      &.is-muted {
+        color: $slate-btn-hover--dark;
       }
     }
   }
@@ -141,11 +190,11 @@
     transition: height 0.15s ease;
 
     .theme--light & {
-      background-color: rgba(0, 0, 0, 0.08);
+      background-color: rgba(91, 110, 125, 0.14);
     }
 
     .theme--dark & {
-      background-color: rgba(255, 255, 255, 0.12);
+      background-color: rgba(142, 164, 179, 0.18);
     }
 
     &:hover {
@@ -158,8 +207,12 @@
     width: 0%;
     transition: width 0.12s linear;
 
-    @include themed() {
-      background-color: t('info');
+    .theme--light & {
+      background-color: $slate-accent--light;
+    }
+
+    .theme--dark & {
+      background-color: $slate-accent--dark;
     }
   }
 }
@@ -177,11 +230,11 @@
   }
 
   .theme--light & {
-    background-color: rgba(0, 0, 0, 0.025);
+    background-color: rgba(91, 110, 125, 0.04);
   }
 
   .theme--dark & {
-    background-color: rgba(255, 255, 255, 0.045);
+    background-color: rgba(142, 164, 179, 0.07);
   }
 
   &--compact {
@@ -208,15 +261,16 @@
 
     @include themed() {
       border: t('border');
-      color: t('info');
     }
 
     .theme--light & {
-      background-color: rgba(0, 0, 0, 0.04);
+      background-color: rgba(91, 110, 125, 0.08);
+      color: $slate-accent--light;
     }
 
     .theme--dark & {
-      background-color: rgba(255, 255, 255, 0.06);
+      background-color: rgba(142, 164, 179, 0.1);
+      color: $slate-accent--dark;
     }
 
     img {
@@ -288,16 +342,26 @@
     align-items: center;
     justify-content: center;
     font-size: 1.25rem;
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.15s ease, background-color 0.18s ease;
 
-    @include themed() {
-      background-color: t('primary');
-      color: t('accent');
+    .theme--light & {
+      background-color: $slate-btn--light;
+      color: #ffffff;
+
+      &:hover {
+        background-color: $slate-btn-hover--light;
+        transform: scale(1.06);
+      }
     }
 
-    &:hover {
-      transform: scale(1.06);
-      opacity: 0.92;
+    .theme--dark & {
+      background-color: $slate-btn--dark;
+      color: #1c2428;
+
+      &:hover {
+        background-color: $slate-btn-hover--dark;
+        transform: scale(1.06);
+      }
     }
   }
 
@@ -314,14 +378,21 @@
     font-size: 1.4rem;
     transition: color 0.18s ease;
 
-    @include themed() {
-      color: t('primary-light');
+    .theme--light & {
+      color: $slate-muted--light;
+
+      &:hover,
+      &.is-muted {
+        color: $slate-btn-hover--light;
+      }
     }
 
-    &:hover,
-    &.is-muted {
-      @include themed() {
-        color: t('info');
+    .theme--dark & {
+      color: $slate-muted--dark;
+
+      &:hover,
+      &.is-muted {
+        color: $slate-btn-hover--dark;
       }
     }
   }
@@ -335,11 +406,11 @@
     transition: height 0.15s ease;
 
     .theme--light & {
-      background-color: rgba(0, 0, 0, 0.08);
+      background-color: rgba(91, 110, 125, 0.14);
     }
 
     .theme--dark & {
-      background-color: rgba(255, 255, 255, 0.12);
+      background-color: rgba(142, 164, 179, 0.18);
     }
 
     &:hover {
@@ -352,8 +423,12 @@
     width: 0%;
     transition: width 0.12s linear;
 
-    @include themed() {
-      background-color: t('info');
+    .theme--light & {
+      background-color: $slate-accent--light;
+    }
+
+    .theme--dark & {
+      background-color: $slate-accent--dark;
     }
   }
 }
