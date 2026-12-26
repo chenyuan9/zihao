@@ -1,0 +1,78 @@
+{{- $playlist := site.Data.playlist -}}
+{{- if and $playlist $playlist.enabled $playlist.tracks -}}
+  <div
+    class="mplayer"
+    id="mplayer"
+    data-tracks="{{ $playlist.tracks | jsonify }}"
+    aria-label="Music Player"
+  >
+    <div class="mplayer__header">
+      <div class="mplayer__cover" id="mplayer-cover" aria-hidden="true">
+        <i class="fas fa-compact-disc mplayer__disc-icon"></i>
+      </div>
+      <div class="mplayer__info">
+        <div class="mplayer__title" id="mplayer-title">{{ (index $playlist.tracks 0).title }}</div>
+        <div class="mplayer__artist" id="mplayer-artist">{{ (index $playlist.tracks 0).artist }}</div>
+      </div>
+      <button
+        type="button"
+        class="mplayer__icon-btn mplayer__list-toggle"
+        id="mplayer-list-toggle"
+        aria-label="展开或收起歌单"
+        aria-expanded="false"
+        title="歌单 ({{ len $playlist.tracks }})"
+      >
+        <i class="fas fa-list-ul"></i>
+      </button>
+    </div>
+
+    <div class="mplayer__progress-wrap">
+      <div
+        class="mplayer__progress"
+        id="mplayer-progress"
+        role="slider"
+        aria-label="播放进度"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        tabindex="0"
+      >
+        <div class="mplayer__progress-bar" id="mplayer-progress-bar"></div>
+      </div>
+      <div class="mplayer__times">
+        <span id="mplayer-current">00:00</span>
+        <span id="mplayer-duration">00:00</span>
+      </div>
+    </div>
+
+    <div class="mplayer__controls">
+      <button type="button" class="mplayer__icon-btn" id="mplayer-mode" aria-label="切换循环模式" title="顺序循环">
+        <i class="fas fa-redo"></i>
+      </button>
+      <button type="button" class="mplayer__icon-btn" id="mplayer-prev" aria-label="上一首" title="上一首">
+        <i class="fas fa-step-backward"></i>
+      </button>
+      <button type="button" class="mplayer__play-btn" id="mplayer-play" aria-label="播放或暂停" title="播放 / 暂停">
+        <i class="fas fa-play" id="mplayer-play-icon"></i>
+      </button>
+      <button type="button" class="mplayer__icon-btn" id="mplayer-next" aria-label="下一首" title="下一首">
+        <i class="fas fa-step-forward"></i>
+      </button>
+      <button type="button" class="mplayer__icon-btn" id="mplayer-mute" aria-label="静音切换" title="音量 / 静音">
+        <i class="fas fa-volume-up" id="mplayer-mute-icon"></i>
+      </button>
+    </div>
+
+    <div class="mplayer__status" id="mplayer-status" aria-live="polite"></div>
+
+    <ul class="mplayer__playlist" id="mplayer-playlist" hidden>
+      {{- range $idx, $track := $playlist.tracks -}}
+        <li class="mplayer__track{{ if eq $idx 0 }} is-active{{ end }}" data-index="{{ $idx }}">
+          <span class="mplayer__track-idx">{{ add $idx 1 }}</span>
+          <span class="mplayer__track-name">{{ $track.title }}</span>
+          <span class="mplayer__track-artist">{{ $track.artist }}</span>
+        </li>
+      {{- end -}}
+    </ul>
+  </div>
+{{- end -}}

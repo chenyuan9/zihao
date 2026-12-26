@@ -1,0 +1,45 @@
+{{- $title := .Get "title" | default "Untitled Track" -}}
+{{- $artist := .Get "artist" | default "" -}}
+{{- $url := .Get "url" | default (.Get "src") | default "" -}}
+{{- $cover := .Get "cover" | default "" -}}
+{{- $note := .Get "note" | default "" -}}
+{{- if $url -}}
+  <div
+    class="mcard"
+    data-music-src="{{ $url }}"
+    data-music-title="{{ $title }}"
+    data-music-artist="{{ $artist }}"
+  >
+    <div class="mcard__cover" aria-hidden="true">
+      {{- if $cover -}}
+        <img src="{{ $cover }}" alt="{{ $title }}" loading="lazy" decoding="async" />
+      {{- else -}}
+        <i class="fas fa-compact-disc mcard__disc-icon"></i>
+      {{- end -}}
+    </div>
+    <div class="mcard__body">
+      <div class="mcard__top">
+        <div class="mcard__meta">
+          <div class="mcard__title">{{ $title }}</div>
+          {{- if or $artist $note -}}
+            <div class="mcard__sub">
+              {{- with $artist }}<span>{{ . }}</span>{{ end -}}
+              {{- if and $artist $note }}<span class="mcard__dot">·</span>{{ end -}}
+              {{- with $note }}<span class="mcard__note">{{ . }}</span>{{ end -}}
+            </div>
+          {{- end -}}
+        </div>
+        <button type="button" class="mcard__play-btn" aria-label="播放或暂停 {{ $title }}" title="播放 / 暂停">
+          <i class="fas fa-play"></i>
+        </button>
+      </div>
+      <div class="mcard__progress-row">
+        <span class="mcard__time mcard__current">00:00</span>
+        <div class="mcard__progress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="mcard__progress-bar"></div>
+        </div>
+        <span class="mcard__time mcard__duration">00:00</span>
+      </div>
+    </div>
+  </div>
+{{- end -}}
