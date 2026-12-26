@@ -242,7 +242,42 @@
     var currentIndex = 0;
     var isPlaying = false;
     var isMuted = false;
+    var lastPct = 0;
     var engine = null;
+
+    function syncMobileButtons() {
+      var track = tracks[currentIndex] || {};
+      var btns = document.querySelectorAll('.mobile-bar__player');
+      btns.forEach(function (btn) {
+        btn.classList.toggle('is-playing', isPlaying);
+        btn.style.setProperty('--mp-pct', lastPct.toFixed(1) + '%');
+        btn.title = (track.title ? track.title + ' · ' : '') + (isPlaying ? '点击暂停' : '点击播放');
+        var cov = btn.querySelector('.mobile-bar__player-cover');
+        if (cov && btn.dataset.coverTrack !== String(currentIndex)) {
+          btn.dataset.coverTrack = String(currentIndex);
+          if (track.cover) {
+            cov.innerHTML = '<img src="' + track.cover + '" alt="' + (track.title || '') + '" loading="lazy" />';
+          } else {
+            cov.innerHTML = '<i class="fas fa-compact-disc mobile-bar__player-disc"></i>';
+          }
+        }
+      });
+    }
+
+    function bindMobileButtons(scope) {
+      var btns = (scope || document).querySelectorAll('.mobile-bar__player');
+      btns.forEach(function (btn) {
+        if (btn.dataset.mpBound === '1') return;
+        btn.dataset.mpBound = '1';
+        btn.addEventListener('click', function () {
+          if (isPlaying) pause();
+          else play();
+        });
+      });
+      syncMobileButtons();
+    }
+
+    window.__mplayerBindMobile = bindMobileButtons;
 
     function buildShuffledQueue(avoidFirst) {
       var arr = [];
@@ -271,6 +306,7 @@
       isPlaying = playing;
       root.classList.toggle('is-playing', playing);
       elPlayIcon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+      syncMobileButtons();
     }
 
     function updateCover(coverUrl, title) {
@@ -296,8 +332,10 @@
       engine = createTrackPlayer(track.url, {
         onTime: function (cur, dur) {
           var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+          lastPct = pct;
           elProgressBar.style.width = pct.toFixed(2) + '%';
           elProgress.setAttribute('aria-valuenow', String(Math.round(pct)));
+          syncMobileButtons();
         },
         onEnded: function () {
           queuePos += 1;
@@ -363,6 +401,7 @@
     queue = buildShuffledQueue();
     queuePos = 0;
     loadTrack(queue[queuePos], false);
+    bindMobileButtons(document);
   }
 
   /* ---------- 2. Single-Article Inline Music Shortcode Cards ---------- */
@@ -517,6 +556,9 @@
     });
 
     initInlinePlayers(mainEl);
+    if (typeof window.__mplayerBindMobile === 'function') {
+      window.__mplayerBindMobile(mainEl);
+    }
   }
 
   function shouldInterceptLink(anchor, event) {

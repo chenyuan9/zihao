@@ -3,8 +3,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 54px;
-  padding: 0 12px 0 16px;
+  gap: 8px;
+  height: 58px;
+  padding: 0 10px 0 14px;
   box-sizing: border-box;
 
   @include themed() {
@@ -17,6 +18,7 @@
     gap: 10px;
     text-decoration: none;
     min-width: 0;
+    flex: 1;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.18s ease;
@@ -28,8 +30,8 @@
   }
 
   &__avatar {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     object-fit: cover;
     display: block;
@@ -40,15 +42,39 @@
     }
   }
 
+  &__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
   &__title {
-    font-size: 1.55rem;
+    font-size: 1.45rem;
     font-weight: 700;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.4px;
+    line-height: 1.15;
     text-transform: uppercase;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
     @include themed() {
       color: t('primary');
+    }
+  }
+
+  &__bio {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.78;
+
+    @include themed() {
+      color: t('primary-light');
     }
   }
 
@@ -57,6 +83,69 @@
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
+  }
+
+  /* Portrait circular poster music button (tap poster to play/pause) */
+  &__player {
+    width: 36px;
+    height: 36px;
+    padding: 2px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    transition: transform 0.15s ease;
+
+    .theme--light & {
+      background: conic-gradient(#6a7f90 var(--mp-pct, 0%), rgba(91, 110, 125, 0.18) 0);
+    }
+
+    .theme--dark & {
+      background: conic-gradient(#7d96a8 var(--mp-pct, 0%), rgba(142, 164, 179, 0.22) 0);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &-cover {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .theme--light & {
+        background-color: #f4f6f8;
+        color: #5b6e7d;
+      }
+
+      .theme--dark & {
+        background-color: #243033;
+        color: #8ea4b3;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    &-disc {
+      font-size: 1.85rem;
+    }
+
+    &.is-playing &-cover {
+      animation: mplayer-spin 14s linear infinite;
+    }
   }
 
   &__theme {
@@ -174,7 +263,7 @@
   }
 }
 
-/* Hide duplicate theme switch inside mobile dropdown since it lives in .mobile-bar */
+/* Portrait layout rules: hide duplicate theme item & wide sidebar player (circular poster lives in .mobile-bar) */
 @media screen and (max-width: 960px) {
   .header {
     z-index: 10;
@@ -185,7 +274,11 @@
   }
 
   .sidebar {
-    margin-top: 56px;
+    margin-top: 58px;
+  }
+
+  .mplayer {
+    display: none;
   }
 }
 
@@ -195,23 +288,15 @@
   display: none;
 }
 
-/* On portrait/mobile article pages, shrink profile into top-left .mobile-bar and keep only the compact player above the article */
+/* On portrait article pages, profile + bio sit in top-left and player sits in top-right, so sidebar collapses completely */
 @media screen and (max-width: 960px) {
   .is-article-page {
     .wrapper__sidebar {
-      padding: 58px 0 0;
-    }
-
-    .sidebar {
-      margin-top: 0;
-    }
-
-    .sidebar__introduction {
       display: none;
     }
 
-    .mplayer {
-      margin: 12px auto 0;
+    .wrapper__main {
+      padding-top: 58px;
     }
 
     .post {

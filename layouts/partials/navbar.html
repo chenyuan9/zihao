@@ -12,9 +12,32 @@
         src="{{ .Site.Params.profilePicture | relURL }}"
         alt="{{ .Site.Title }}"
       />
-      <span class="mobile-bar__title">{{ .Site.Title }}</span>
+      <span class="mobile-bar__text">
+        <span class="mobile-bar__title">{{ .Site.Title }}</span>
+        {{- with .Site.Params.description -}}
+          <span class="mobile-bar__bio">{{ . }}</span>
+        {{- end -}}
+      </span>
     </a>
     <div class="mobile-bar__controls">
+      {{- $playlist := site.Data.playlist -}}
+      {{- if and $playlist $playlist.enabled $playlist.tracks -}}
+        {{- $first := index $playlist.tracks 0 -}}
+        <button
+          type="button"
+          class="mobile-bar__player"
+          aria-label="播放或暂停音乐"
+          title="{{ $first.title }}（点击播放/暂停）"
+        >
+          <span class="mobile-bar__player-cover" aria-hidden="true">
+            {{- if $first.cover -}}
+              <img src="{{ $first.cover }}" alt="{{ $first.title }}" loading="lazy" decoding="async" />
+            {{- else -}}
+              <i class="fas fa-compact-disc mobile-bar__player-disc"></i>
+            {{- end -}}
+          </span>
+        </button>
+      {{- end -}}
       {{ if not .Site.Params.disableThemeSwitcher }}
         <div class="themeswitch mobile-bar__theme">
           <a role="button" tabindex="0" title="Switch Theme" aria-label="切换浅色或深色模式">

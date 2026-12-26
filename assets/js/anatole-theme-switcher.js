@@ -14,18 +14,8 @@ const setThemeStyle = (style) => {
 };
 
 const switchTheme = () => {
-  const currThemeStyle = getStoredThemeStyle();
-  switch (currThemeStyle) {
-    case 'light':
-      setThemeStyle('dark');
-      break;
-    case 'dark':
-      setThemeStyle('light');
-      break;
-    default:
-      setThemeStyle('light');
-      break;
-  }
+  const isDark = document.documentElement.classList.contains('theme--dark');
+  setThemeStyle(isDark ? 'light' : 'dark');
 };
 
 document.addEventListener(
