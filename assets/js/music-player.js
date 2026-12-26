@@ -1,13 +1,6 @@
 (function () {
   'use strict';
 
-  function formatTime(sec) {
-    if (!Number.isFinite(sec) || sec < 0) return '00:00';
-    var m = Math.floor(sec / 60);
-    var s = Math.floor(sec % 60);
-    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-  }
-
   /* Gentle built-in Web Audio ambient synth ONLY for demo:* URLs so preview works before R2 upload */
   function createDemoEngine(preset, callbacks) {
     var sequences = {
@@ -222,7 +215,7 @@
     activeController = ctrl;
   }
 
-  /* ---------- 1. Global Sidebar Music Player ---------- */
+  /* ---------- 1. Global Sidebar Music Player (Poster + Play + Volume + Bottom Progress Bar) ---------- */
   function initSidebarPlayer() {
     var root = document.getElementById('mplayer');
     if (!root || root.dataset.initialized === '1') return;
@@ -237,35 +230,36 @@
     if (!tracks.length) return;
 
     var elCover = document.getElementById('mplayer-cover');
-    var elTitle = document.getElementById('mplayer-title');
-    var elArtist = document.getElementById('mplayer-artist');
     var elProgress = document.getElementById('mplayer-progress');
     var elProgressBar = document.getElementById('mplayer-progress-bar');
-    var elCurrent = document.getElementById('mplayer-current');
-    var elDuration = document.getElementById('mplayer-duration');
     var elPlay = document.getElementById('mplayer-play');
     var elPlayIcon = document.getElementById('mplayer-play-icon');
-    var elPrev = document.getElementById('mplayer-prev');
-    var elNext = document.getElementById('mplayer-next');
-    var elMode = document.getElementById('mplayer-mode');
     var elMute = document.getElementById('mplayer-mute');
     var elMuteIcon = document.getElementById('mplayer-mute-icon');
-    var elListToggle = document.getElementById('mplayer-list-toggle');
-    var elPlaylist = document.getElementById('mplayer-playlist');
-    var elStatus = document.getElementById('mplayer-status');
 
-    var modes = [
-      { id: 'order', icon: 'fas fa-redo', label: '顺序循环' },
-      { id: 'single', icon: 'fas fa-sync-alt', label: '单曲循环' },
-      { id: 'shuffle', icon: 'fas fa-random', label: '随机播放' }
-    ];
-    var modeIdx = parseInt(localStorage.getItem('mplayer_mode') || '0', 10) % modes.length;
-    if (isNaN(modeIdx) || modeIdx < 0) modeIdx = 0;
-
+    var queue = [];
+    var queuePos = 0;
     var currentIndex = 0;
     var isPlaying = false;
     var isMuted = false;
     var engine = null;
+
+    function buildShuffledQueue(avoidFirst) {
+      var arr = [];
+      for (var i = 0; i < tracks.length; i += 1) arr.push(i);
+      for (var j = arr.length - 1; j > 0; j -= 1) {
+        var k = Math.floor(Math.random() * (j + 1));
+        var tmp = arr[j];
+        arr[j] = arr[k];
+        arr[k] = tmp;
+      }
+      if (arr.length > 1 && avoidFirst !== undefined && arr[0] === avoidFirst) {
+        var swap = arr[0];
+        arr[0] = arr[1];
+        arr[1] = swap;
+      }
+      return arr;
+    }
 
     var controller = {
       pauseExternal: function () {
@@ -279,27 +273,13 @@
       elPlayIcon.className = playing ? 'fas fa-pause' : 'fas fa-play';
     }
 
-    function updateModeUI() {
-      var m = modes[modeIdx];
-      elMode.title = m.label;
-      elMode.setAttribute('aria-label', m.label);
-      elMode.innerHTML = '<i class="' + m.icon + '"></i>';
-      elMode.classList.toggle('is-active', modeIdx !== 0);
-    }
-
     function updateCover(coverUrl, title) {
+      elCover.title = title || '';
       if (coverUrl) {
         elCover.innerHTML = '<img src="' + coverUrl + '" alt="' + (title || '') + '" loading="lazy" />';
       } else {
         elCover.innerHTML = '<i class="fas fa-compact-disc mplayer__disc-icon"></i>';
       }
-    }
-
-    function updatePlaylistHighlight() {
-      var items = elPlaylist.querySelectorAll('.mplayer__track');
-      items.forEach(function (item, idx) {
-        item.classList.toggle('is-active', idx === currentIndex);
-      });
     }
 
     function loadTrack(index, autoPlay) {
@@ -309,40 +289,26 @@
       }
       currentIndex = (index + tracks.length) % tracks.length;
       var track = tracks[currentIndex];
-      elTitle.textContent = track.title || 'Untitled';
-      elArtist.textContent = track.artist || '';
-      elStatus.textContent = '';
       elProgressBar.style.width = '0%';
-      elCurrent.textContent = '00:00';
-      elDuration.textContent = '00:00';
+      elProgress.setAttribute('aria-valuenow', '0');
       updateCover(track.cover, track.title);
-      updatePlaylistHighlight();
 
       engine = createTrackPlayer(track.url, {
         onTime: function (cur, dur) {
-          elCurrent.textContent = formatTime(cur);
-          elDuration.textContent = formatTime(dur);
           var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
           elProgressBar.style.width = pct.toFixed(2) + '%';
           elProgress.setAttribute('aria-valuenow', String(Math.round(pct)));
         },
         onEnded: function () {
-          var mode = modes[modeIdx].id;
-          if (mode === 'single') {
-            loadTrack(currentIndex, true);
-          } else if (mode === 'shuffle' && tracks.length > 1) {
-            var next = currentIndex;
-            while (next === currentIndex) {
-              next = Math.floor(Math.random() * tracks.length);
-            }
-            loadTrack(next, true);
-          } else {
-            loadTrack(currentIndex + 1, true);
+          queuePos += 1;
+          if (queuePos >= queue.length) {
+            queue = buildShuffledQueue(currentIndex);
+            queuePos = 0;
           }
+          loadTrack(queue[queuePos], true);
         },
         onError: function () {
           setPlayingUI(false);
-          elStatus.textContent = '音频加载失败，请检查 R2 链接';
         }
       });
       engine.setMuted(isMuted);
@@ -357,14 +323,12 @@
     function play() {
       if (!engine) return;
       claimPlayback(controller);
-      elStatus.textContent = '';
       var p = engine.play();
       if (p && typeof p.then === 'function') {
         p.then(function () {
           setPlayingUI(true);
         }).catch(function () {
           setPlayingUI(false);
-          elStatus.textContent = '点击播放按钮以开始播放';
         });
       } else {
         setPlayingUI(true);
@@ -381,42 +345,11 @@
       else play();
     });
 
-    elPrev.addEventListener('click', function () {
-      loadTrack(currentIndex - 1, isPlaying);
-    });
-
-    elNext.addEventListener('click', function () {
-      loadTrack(currentIndex + 1, isPlaying);
-    });
-
-    elMode.addEventListener('click', function () {
-      modeIdx = (modeIdx + 1) % modes.length;
-      localStorage.setItem('mplayer_mode', String(modeIdx));
-      updateModeUI();
-    });
-
     elMute.addEventListener('click', function () {
       isMuted = !isMuted;
       if (engine) engine.setMuted(isMuted);
       elMuteIcon.className = isMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
-      elMute.classList.toggle('is-active', isMuted);
-    });
-
-    elListToggle.addEventListener('click', function () {
-      var open = elPlaylist.hasAttribute('hidden');
-      if (open) elPlaylist.removeAttribute('hidden');
-      else elPlaylist.setAttribute('hidden', '');
-      elListToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      elListToggle.classList.toggle('is-active', open);
-    });
-
-    elPlaylist.addEventListener('click', function (e) {
-      var li = e.target.closest('.mplayer__track');
-      if (!li) return;
-      var idx = parseInt(li.dataset.index, 10);
-      if (!isNaN(idx)) {
-        loadTrack(idx, true);
-      }
+      elMute.classList.toggle('is-muted', isMuted);
     });
 
     elProgress.addEventListener('click', function (e) {
@@ -427,8 +360,9 @@
       engine.seek(ratio);
     });
 
-    updateModeUI();
-    loadTrack(0, false);
+    queue = buildShuffledQueue();
+    queuePos = 0;
+    loadTrack(queue[queuePos], false);
   }
 
   /* ---------- 2. Single-Article Inline Music Shortcode Cards ---------- */
@@ -452,13 +386,14 @@
       var src = card.dataset.musicSrc;
       var btn = card.querySelector('.mcard__play-btn');
       var icon = btn ? btn.querySelector('i') : null;
+      var volBtn = card.querySelector('.mcard__vol-btn');
+      var volIcon = volBtn ? volBtn.querySelector('i') : null;
       var bar = card.querySelector('.mcard__progress-bar');
       var progress = card.querySelector('.mcard__progress');
-      var elCur = card.querySelector('.mcard__current');
-      var elDur = card.querySelector('.mcard__duration');
       if (!src || !btn) return;
 
       var playing = false;
+      var muted = false;
       var engine = null;
 
       function setUI(state) {
@@ -480,8 +415,6 @@
         if (engine) return engine;
         engine = createTrackPlayer(src, {
           onTime: function (cur, dur) {
-            if (elCur) elCur.textContent = formatTime(cur);
-            if (elDur) elDur.textContent = formatTime(dur);
             var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
             if (bar) bar.style.width = pct.toFixed(2) + '%';
             if (progress) progress.setAttribute('aria-valuenow', String(Math.round(pct)));
@@ -493,6 +426,7 @@
             setUI(false);
           }
         });
+        engine.setMuted(muted);
         record.engine = engine;
         return engine;
       }
@@ -519,6 +453,15 @@
           }
         }
       });
+
+      if (volBtn) {
+        volBtn.addEventListener('click', function () {
+          muted = !muted;
+          if (engine) engine.setMuted(muted);
+          if (volIcon) volIcon.className = muted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+          volBtn.classList.toggle('is-muted', muted);
+        });
+      }
 
       if (progress) {
         progress.addEventListener('click', function (e) {
