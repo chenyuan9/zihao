@@ -4,31 +4,27 @@ DefaultContentLanguage: en
 title: Website of Jane Doe
 theme: "anatole"
 summarylength: 10
-enableEmoji: yes
-enableRobotsTXT: yes
-pygmentsUseClasses: yes
-pygmentsCodeFences: yes
-pygmentsCodefencesGuessSyntax: yes
-localizedDates: no
+enableEmoji: true
+enableRobotsTXT: true
+localizedDates: false
 markup:
+  highlight:
+    noClasses: false
+    codeFences: true
+    guessSyntax: true
   goldmark:
     renderer:
-      unsafe: yes
-    extensions:
-      math: yes  
+      unsafe: true
 taxonomies:
   category: categories
   series: series
   tag: tags
 related:
-  includeNewer: yes
+  includeNewer: true
   indices:
     - name: keywords
       weight: 100
     - name: tags
       weight: 80
   threshold: 80
-  toLower: yes
-output:
-  blogdown::html_page:   # 或 blogdown::html_document2
-    toc: false
+  toLower: true
