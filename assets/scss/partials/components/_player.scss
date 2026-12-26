@@ -9,7 +9,8 @@
 
 /* ---------- Sidebar Global Music Player ---------- */
 .mplayer {
-  width: min(260px, calc(100% - 32px));
+  width: calc(100% - 32px);
+  max-width: 260px;
   margin: 22px auto 0;
   padding: 12px 14px;
   border-radius: 12px;
