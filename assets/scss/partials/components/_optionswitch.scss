@@ -18,7 +18,7 @@
       top: 32px;
 
       @include themed() {
-        background: t('primary-lighter');
+        background: t('surface');
         box-shadow: t('shadow');
       }
     }
@@ -56,7 +56,7 @@
       width: 14px;
 
       @include themed() {
-        background: t('primary-lighter');
+        background: t('surface');
         box-shadow: t('shadow');
         border-color: t('primary-lighter');
       }

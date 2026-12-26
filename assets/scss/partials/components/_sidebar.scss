@@ -1,6 +1,10 @@
 .sidebar {
   margin-top: 40px;
 
+  @include themed() {
+    background-color: t('sidebar-bg');
+  }
+
   @include desktop {
     z-index: 2;
     position: fixed;

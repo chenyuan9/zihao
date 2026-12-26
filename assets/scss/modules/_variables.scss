@@ -1,17 +1,23 @@
-$accent--lightmode: #fff;
-$primary--lightmode: #464646;
-$primary-light--lightmode: #9f9f9f;
-$primary-lighter--lightmode: #eeeeee;
-$shadow--lightmode: 0 8px 16px rgba(10, 10, 10, 0.1);
+$accent--lightmode: #ebefec;
+$sidebar-bg--lightmode: #ebefec;
+$primary--lightmode: #4f5d64;
+$primary-light--lightmode: #494741;
+$primary-lighter--lightmode: #a9b38f;
+$surface--lightmode: #edf3f2;
+$info--lightmode: #dfbb6d;
+$shadow--lightmode: 0 8px 16px rgba(10, 10, 10, 0.08);
 
-$accent--darkmode: #152028;
-$primary--darkmode: #eeeeee;
-$primary-light--darkmode: #9f9f9f;
-$primary-lighter--darkmode: #464646;
-$shadow--darkmode: 0 8px 16px rgba(226, 226, 226, 0.1);
+$accent--darkmode: #2b3636;
+$sidebar-bg--darkmode: #2b3636;
+$primary--darkmode: #e2e8e4;
+$primary-light--darkmode: #8a9991;
+$primary-lighter--darkmode: #26302b;
+$surface--darkmode: #1c2420;
+$info--darkmode: #6eb39b;
+$shadow--darkmode: 0 8px 16px rgba(0, 0, 0, 0.25);
 
 $warning: #ffc107;
-$info: #6086b4;
+$info: $info--lightmode;
 $success: #51d88a;
 $danger: #ef5753;
 

@@ -6,7 +6,7 @@
 
   @include themed() {
     border: t('border');
-    background-color: t('primary-lighter');
+    background-color: t('surface');
     color: t('primary') !important;
   }
 
