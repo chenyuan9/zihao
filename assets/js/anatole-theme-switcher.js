@@ -17,6 +17,7 @@ const switchTheme = () => {
   const isDark = document.documentElement.classList.contains('theme--dark');
   setThemeStyle(isDark ? 'light' : 'dark');
 };
+window.switchTheme = switchTheme;
 
 document.addEventListener(
   'DOMContentLoaded',
