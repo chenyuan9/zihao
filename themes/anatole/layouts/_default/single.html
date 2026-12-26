@@ -1,4 +1,5 @@
 {{ define "main" }}
+  {{- $isArticle := or (in (slice "painters" "hackers" "iris" "post") .Type) (eq .Type .Site.Params.postSectionName) -}}
   <div
     class="post {{ with .Site.Params.doNotLoadAnimations }}
       .
@@ -13,36 +14,19 @@
     {{ end }}
     <div class="post__content">
       <h1>{{ title .Title }}</h1>
-      {{ if or (eq .Type "post") (eq .Type .Site.Params.postSectionName) }}
-        <div class="post-meta">
-            📅 {{ .Date.Format "2006-01-02" }} |
-            ✍️ 字数：{{ .WordCount }} 字 |
-            阅读时间约 {{ .ReadingTime }} 分钟
-        </div>
+      {{ if $isArticle }}
         <ul class="post__meta">
           <li class="post__meta-item">
             <em class="fas fa-calendar-day post__meta-icon"></em>
-            <span class="post__meta-text"
-              >{{ if isset .Site.Params "singledateformat" }}
-                {{ if .Site.Params.localizedDates }}
-                  {{ time.Format .Site.Params.singleDateFormat .Date }}
-                {{ else }}
-                  {{ .Date.Format .Site.Params.singleDateFormat }}
-                {{ end }}
-
-              {{ else }}
-                {{ if .Site.Params.localizedDates }}
-                  {{ time.Format "Mon, Jan 2, 2006" .Date }}
-                {{ else }}
-                  {{ .Date.Format "Mon, Jan 2, 2006" }}
-                {{ end }}
-
-              {{ end }}
-            </span>
+            <span class="post__meta-text">{{ .Date.Format "2006-01-02" }}</span>
+          </li>
+          <li class="post__meta-item">
+            <em class="fas fa-pen-nib post__meta-icon"></em>
+            <span class="post__meta-text">{{ .WordCount }} 字</span>
           </li>
           <li class="post__meta-item">
             <em class="fas fa-stopwatch post__meta-icon"></em>
-            <span class="post__meta-text">{{ i18n "reading_time" .ReadingTime }}</span>
+            <span class="post__meta-text">约 {{ .ReadingTime }} 分钟</span>
           </li>
         </ul>
       {{ end }}
@@ -88,7 +72,7 @@
       {{ end }}
     </div>
 
-    {{ if and (or (eq .Type "post") (eq .Type .Site.Params.postSectionName)) (ne .Page.Params.disableComments true) }}
+    {{ if and $isArticle (ne .Page.Params.disableComments true) }}
       {{- if .Site.Config.Services.Disqus.Shortname -}}
         <div id="comment">
           <h2>{{ i18n "comments" }}</h2>

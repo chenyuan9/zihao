@@ -4,6 +4,7 @@ DefaultContentLanguage: en
 title: Website of Jane Doe
 theme: "anatole"
 summarylength: 10
+hasCJKLanguage: true
 enableEmoji: true
 enableRobotsTXT: true
 localizedDates: false

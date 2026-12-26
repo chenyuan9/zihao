@@ -1,0 +1,19 @@
+# Long-lived immutable cache for fingerprinted Hugo assets
+/scss/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fontawesome/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 30-day cache for static blog images and favicons
+/images/*
+  Cache-Control: public, max-age=2592000
+
+/favicons/*
+  Cache-Control: public, max-age=2592000
