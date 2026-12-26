@@ -371,28 +371,36 @@
 
     var userPaused = false;
     var unlockArmed = false;
+    var unlockEvents = ['click', 'touchend', 'pointerdown', 'keydown'];
 
     function disarmAutoplayUnlock() {
       if (!unlockArmed) return;
       unlockArmed = false;
-      document.removeEventListener('pointerdown', onFirstGesture, true);
-      document.removeEventListener('keydown', onFirstGesture, true);
+      unlockEvents.forEach(function (evt) {
+        document.removeEventListener(evt, onFirstGesture, true);
+      });
     }
 
     function onFirstGesture(e) {
-      disarmAutoplayUnlock();
-      if (userPaused || isPlaying) return;
-      if (e && e.target && e.target.closest && e.target.closest('#mplayer-play, .mobile-bar__player, .mcard__play-btn')) {
+      if (userPaused || isPlaying) {
+        disarmAutoplayUnlock();
         return;
       }
-      play(false);
+      if (e && e.target && e.target.closest && e.target.closest('#mplayer-play, .mobile-bar__player, .mcard__play-btn')) {
+        disarmAutoplayUnlock();
+        return;
+      }
+      /* Keep isAutoAttempt=true so if a swipe pointerdown is rejected by mobile Safari/Chrome,
+         the next valid click/touchend still unlocks playback cleanly. */
+      play(true);
     }
 
     function armAutoplayUnlock() {
       if (unlockArmed || userPaused) return;
       unlockArmed = true;
-      document.addEventListener('pointerdown', onFirstGesture, true);
-      document.addEventListener('keydown', onFirstGesture, true);
+      unlockEvents.forEach(function (evt) {
+        document.addEventListener(evt, onFirstGesture, true);
+      });
     }
 
     function play(isAutoAttempt) {
@@ -610,6 +618,9 @@
     initInlinePlayers(mainEl);
     if (typeof window.__mplayerBindMobile === 'function') {
       window.__mplayerBindMobile(mainEl);
+    }
+    if (typeof window.__seasonalSnowRefresh === 'function') {
+      window.__seasonalSnowRefresh();
     }
   }
 

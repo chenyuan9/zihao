@@ -1,27 +1,20 @@
-# Magisk 博客左侧全局歌单配置
-# ------------------------------------------------------------------
-# 推荐将自己的音频文件（.mp3 / .m4a / .ogg）上传到 Cloudflare R2 存储桶 `imgbed`
-# 例如放到 audio/ 目录后，填公开链接：https://img.magiskxzy.org/audio/你的歌曲.mp3
-#
-# 下方默认内置了 2 首轻量合成试听曲目（url 为 demo: 开头），方便预览测试；
-# 替换成你的真实 R2 音频链接后即自动切换为原生音频播放。
-# ------------------------------------------------------------------
+# Magisk 博客全局歌单配置（默认随机顺序播放）
+# 音频文件可直接放 static/audio/ 或上传到 Cloudflare R2（https://img.magiskxzy.org/audio/...）
 
 enabled: true
 
 tracks:
-  - title: "Nocturne in Sage (试听)"
-    artist: "内置钢琴示例 · 可替换为 R2 音源"
-    url: "demo:nocturne"
-    cover: ""
+  - title: "感官过载"
+    artist: "残像音阶/M3mo"
+    url: "/audio/ganguanguozai.mp3"
+    cover: "/audio/ganguanguozai-cover.webp"
 
-  - title: "Rain on Catch-22 (试听)"
-    artist: "内置环境示例 · 可替换为 R2 音源"
-    url: "demo:rain-chords"
-    cover: ""
+  - title: "in the pool"
+    artist: "牛尾憲輔"
+    url: "/audio/in-the-pool.mp3"
+    cover: "/audio/in-the-pool-cover.webp"
 
-  # 真实曲目示例（上传到 Cloudflare R2 后取消注释即可）：
-  # - title: "Exile"
-  #   artist: "Taylor Swift"
-  #   url: "https://img.magiskxzy.org/audio/exile.mp3"
-  #   cover: "https://img.magiskxzy.org/audio/exile-cover.webp"
+  - title: "Call of Silence"
+    artist: "Haru"
+    url: "/audio/call-of-silence.mp3"
+    cover: "/audio/call-of-silence-cover.webp"
