@@ -6,7 +6,7 @@
 {{- if $url -}}
   <div
     class="mcard"
-    data-music-src="{{ $url }}"
+    data-music-src="{{ $url | safeURL }}"
     data-music-title="{{ $title }}"
     data-music-artist="{{ $artist }}"
   >
