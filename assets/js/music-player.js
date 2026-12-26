@@ -583,7 +583,9 @@
       });
     }
 
-    if (typeof window.mediumZoom === 'function') {
+    if (typeof window.initImageLightbox === 'function') {
+      window.initImageLightbox(mainEl);
+    } else if (typeof window.mediumZoom === 'function') {
       window.mediumZoom(mainEl.querySelectorAll('div.post__content img'));
     }
 
