@@ -31,8 +31,12 @@ const switchTheme = () => {
 document.addEventListener(
   'DOMContentLoaded',
   () => {
-    const themeSwitcher = document.querySelector('.themeswitch');
-    themeSwitcher.addEventListener('click', switchTheme, false);
+    const themeSwitchers = document.querySelectorAll('.themeswitch');
+    themeSwitchers.forEach((btn) => {
+      if (btn.dataset.themeBound === '1') return;
+      btn.dataset.themeBound = '1';
+      btn.addEventListener('click', switchTheme, false);
+    });
   },
   false,
 );
