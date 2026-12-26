@@ -54,11 +54,11 @@ $slate-accent--dark: #7d96a8;
   }
 
   .theme--light & {
-    background-color: rgba(91, 110, 125, 0.04);
+    background-color: rgba(91, 110, 125, 0.018);
   }
 
   .theme--dark & {
-    background-color: rgba(142, 164, 179, 0.07);
+    background-color: rgba(142, 164, 179, 0.035);
   }
 
   &__main {
@@ -84,12 +84,12 @@ $slate-accent--dark: #7d96a8;
     }
 
     .theme--light & {
-      background-color: rgba(91, 110, 125, 0.08);
+      background-color: rgba(91, 110, 125, 0.045);
       color: $slate-accent--light;
     }
 
     .theme--dark & {
-      background-color: rgba(142, 164, 179, 0.1);
+      background-color: rgba(142, 164, 179, 0.06);
       color: $slate-accent--dark;
     }
 
@@ -190,11 +190,11 @@ $slate-accent--dark: #7d96a8;
     transition: height 0.15s ease;
 
     .theme--light & {
-      background-color: rgba(91, 110, 125, 0.14);
+      background-color: rgba(91, 110, 125, 0.08);
     }
 
     .theme--dark & {
-      background-color: rgba(142, 164, 179, 0.18);
+      background-color: rgba(142, 164, 179, 0.12);
     }
 
     &:hover {
@@ -230,11 +230,11 @@ $slate-accent--dark: #7d96a8;
   }
 
   .theme--light & {
-    background-color: rgba(91, 110, 125, 0.04);
+    background-color: rgba(91, 110, 125, 0.018);
   }
 
   .theme--dark & {
-    background-color: rgba(142, 164, 179, 0.07);
+    background-color: rgba(142, 164, 179, 0.035);
   }
 
   &--compact {
@@ -264,12 +264,12 @@ $slate-accent--dark: #7d96a8;
     }
 
     .theme--light & {
-      background-color: rgba(91, 110, 125, 0.08);
+      background-color: rgba(91, 110, 125, 0.045);
       color: $slate-accent--light;
     }
 
     .theme--dark & {
-      background-color: rgba(142, 164, 179, 0.1);
+      background-color: rgba(142, 164, 179, 0.06);
       color: $slate-accent--dark;
     }
 
@@ -406,11 +406,11 @@ $slate-accent--dark: #7d96a8;
     transition: height 0.15s ease;
 
     .theme--light & {
-      background-color: rgba(91, 110, 125, 0.14);
+      background-color: rgba(91, 110, 125, 0.08);
     }
 
     .theme--dark & {
-      background-color: rgba(142, 164, 179, 0.18);
+      background-color: rgba(142, 164, 179, 0.12);
     }
 
     &:hover {
