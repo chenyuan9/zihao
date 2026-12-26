@@ -304,3 +304,21 @@
     }
   }
 }
+
+/* On portrait homepage & list pages (where centered sidebar profile is shown and mini brand is hidden),
+   place the circular music player in the top-left corner for clean visual balance. */
+@media screen and (max-width: 960px) {
+  body:not(.is-article-page) {
+    .mobile-bar__brand {
+      display: none;
+    }
+
+    .mobile-bar__controls {
+      width: 100%;
+    }
+
+    .mobile-bar__player {
+      margin-right: auto;
+    }
+  }
+}
