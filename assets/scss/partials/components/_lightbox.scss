@@ -90,9 +90,15 @@ html.lightbox-open {
     max-height: calc(100vh - 130px);
     object-fit: contain;
     border-radius: 4px;
+    cursor: zoom-out;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
-    transition: opacity 0.15s ease, transform 0.18s ease;
+    transform: scale(0.92);
+    transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 0, 0.2, 1);
     opacity: 1;
+
+    .lightbox.is-open & {
+      transform: scale(1);
+    }
 
     &.is-switching {
       opacity: 0.35;

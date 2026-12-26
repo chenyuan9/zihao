@@ -61,8 +61,14 @@
       step(1);
     });
 
+    var justSwiped = false;
+
     overlay.addEventListener('click', function (e) {
-      if (e.target === overlay || e.target.classList.contains('lightbox__stage')) {
+      if (justSwiped) {
+        justSwiped = false;
+        return;
+      }
+      if (e.target === overlay || e.target === imgEl || e.target.classList.contains('lightbox__stage')) {
         closeLightbox();
       }
     });
@@ -84,8 +90,12 @@
         var dx = e.changedTouches[0].clientX - touchStartX;
         var dy = e.changedTouches[0].clientY - touchStartY;
         if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          justSwiped = true;
           if (dx < 0) step(1);
           else step(-1);
+          window.setTimeout(function () {
+            justSwiped = false;
+          }, 250);
         }
       },
       { passive: true }
