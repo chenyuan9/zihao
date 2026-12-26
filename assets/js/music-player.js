@@ -174,8 +174,13 @@
     var audio = new Audio();
     audio.preload = 'metadata';
     audio.src = url || '';
+    var pendingSeekRatio = null;
 
     audio.addEventListener('loadedmetadata', function () {
+      if (pendingSeekRatio !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = pendingSeekRatio * audio.duration;
+        pendingSeekRatio = null;
+      }
       callbacks.onTime(audio.currentTime || 0, audio.duration || 0);
     });
     audio.addEventListener('timeupdate', function () {
@@ -196,8 +201,13 @@
         audio.pause();
       },
       seek: function (ratio) {
+        var clamped = Math.max(0, Math.min(1, ratio));
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
-          audio.currentTime = Math.max(0, Math.min(1, ratio)) * audio.duration;
+          pendingSeekRatio = null;
+          audio.currentTime = clamped * audio.duration;
+          callbacks.onTime(audio.currentTime || 0, audio.duration || 0);
+        } else {
+          pendingSeekRatio = clamped;
         }
       },
       setMuted: function (m) {
@@ -208,6 +218,12 @@
       },
       getDuration: function () {
         return audio.duration || 0;
+      },
+      getCurrentRatio: function () {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          return Math.max(0, Math.min(1, (audio.currentTime || 0) / audio.duration));
+        }
+        return pendingSeekRatio !== null ? pendingSeekRatio : 0;
       },
       destroy: function () {
         audio.pause();
@@ -224,6 +240,77 @@
       activeController.pauseExternal();
     }
     activeController = ctrl;
+  }
+
+  /* Smooth click + drag + keyboard scrubber for flush progress bars */
+  function bindProgressScrubber(elTrack, elBar, opts) {
+    if (!elTrack || !elBar) return;
+    var dragging = false;
+    var dragRatio = 0;
+
+    function ratioFromClientX(clientX) {
+      var rect = elTrack.getBoundingClientRect();
+      if (rect.width <= 0) return 0;
+      return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    }
+
+    function renderRatio(ratio) {
+      var pct = Math.max(0, Math.min(100, ratio * 100));
+      elBar.style.width = pct.toFixed(2) + '%';
+      elTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
+      if (opts.onPreview) opts.onPreview(pct);
+    }
+
+    elTrack.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      var eng = opts.getEngine();
+      if (!eng) return;
+      dragging = true;
+      elTrack.classList.add('is-dragging');
+      if (opts.onDragState) opts.onDragState(true);
+      if (elTrack.setPointerCapture) {
+        try { elTrack.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      dragRatio = ratioFromClientX(e.clientX);
+      renderRatio(dragRatio);
+      e.preventDefault();
+    });
+
+    elTrack.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      dragRatio = ratioFromClientX(e.clientX);
+      renderRatio(dragRatio);
+    });
+
+    function finishDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      elTrack.classList.remove('is-dragging');
+      if (elTrack.releasePointerCapture && e && e.pointerId !== undefined) {
+        try { elTrack.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (e && typeof e.clientX === 'number') {
+        dragRatio = ratioFromClientX(e.clientX);
+      }
+      renderRatio(dragRatio);
+      var eng = opts.getEngine();
+      if (eng) eng.seek(dragRatio);
+      if (opts.onDragState) opts.onDragState(false);
+    }
+
+    elTrack.addEventListener('pointerup', finishDrag);
+    elTrack.addEventListener('pointercancel', finishDrag);
+
+    elTrack.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      var eng = opts.getEngine();
+      if (!eng) return;
+      var cur = typeof eng.getCurrentRatio === 'function' ? eng.getCurrentRatio() : (parseFloat(elBar.style.width) || 0) / 100;
+      var next = Math.max(0, Math.min(1, cur + (e.key === 'ArrowRight' ? 0.05 : -0.05)));
+      renderRatio(next);
+      eng.seek(next);
+      e.preventDefault();
+    });
   }
 
   /* ---------- 1. Global Sidebar Music Player (Poster + Play + Volume + Bottom Progress Bar) ---------- */
@@ -253,6 +340,7 @@
     var currentIndex = 0;
     var isPlaying = false;
     var isMuted = false;
+    var isSeeking = false;
     var lastPct = 0;
     var engine = null;
 
@@ -342,6 +430,7 @@
 
       engine = createTrackPlayer(track.url, {
         onTime: function (cur, dur) {
+          if (isSeeking) return;
           var pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
           lastPct = pct;
           elProgressBar.style.width = pct.toFixed(2) + '%';
@@ -446,12 +535,13 @@
       elMute.classList.toggle('is-muted', isMuted);
     });
 
-    elProgress.addEventListener('click', function (e) {
-      if (!engine) return;
-      var rect = elProgress.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      var ratio = (e.clientX - rect.left) / rect.width;
-      engine.seek(ratio);
+    bindProgressScrubber(elProgress, elProgressBar, {
+      getEngine: function () { return engine; },
+      onDragState: function (dragging) { isSeeking = dragging; },
+      onPreview: function (pct) {
+        lastPct = pct;
+        syncMobileButtons();
+      }
     });
 
     queue = buildShuffledQueue();

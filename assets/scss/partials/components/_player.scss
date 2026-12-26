@@ -187,7 +187,19 @@ $slate-accent--dark: #7d96a8;
     width: 100%;
     height: 4px;
     cursor: pointer;
+    touch-action: none;
+    user-select: none;
     transition: height 0.15s ease;
+
+    /* Expanded invisible 16px grab zone so dragging is effortless while visual bar stays sleek */
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -10px;
+      bottom: -2px;
+    }
 
     .theme--light & {
       background-color: rgba(91, 110, 125, 0.08);
@@ -197,14 +209,20 @@ $slate-accent--dark: #7d96a8;
       background-color: rgba(142, 164, 179, 0.12);
     }
 
-    &:hover {
+    &:hover,
+    &.is-dragging {
       height: 6px;
+    }
+
+    &.is-dragging > div {
+      transition: none;
     }
   }
 
   &__progress-bar {
     height: 100%;
     width: 0%;
+    pointer-events: none;
     transition: width 0.12s linear;
 
     .theme--light & {
@@ -403,7 +421,19 @@ $slate-accent--dark: #7d96a8;
     width: 100%;
     height: 4px;
     cursor: pointer;
+    touch-action: none;
+    user-select: none;
     transition: height 0.15s ease;
+
+    /* Expanded invisible 16px grab zone so dragging is effortless while visual bar stays sleek */
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -10px;
+      bottom: -2px;
+    }
 
     .theme--light & {
       background-color: rgba(91, 110, 125, 0.08);
@@ -413,14 +443,20 @@ $slate-accent--dark: #7d96a8;
       background-color: rgba(142, 164, 179, 0.12);
     }
 
-    &:hover {
+    &:hover,
+    &.is-dragging {
       height: 6px;
+    }
+
+    &.is-dragging > div {
+      transition: none;
     }
   }
 
   &__progress-bar {
     height: 100%;
     width: 0%;
+    pointer-events: none;
     transition: width 0.12s linear;
 
     .theme--light & {
