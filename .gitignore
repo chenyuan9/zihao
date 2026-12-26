@@ -1,19 +1,14 @@
-# R / RStudio
-.Rproj.user
-.Rhistory
-.RData
-.Ruserdata
-
-# Hugo / blogdown build artifacts
+# Hugo build artifacts
 public/
 resources/
 .hugo_build.lock
-
-# Knitted / rendered output
-*.html
 
 # Reference material (not part of the site; copyright-sensitive)
 Reference/
 
 # Drafts (local only, never pushed)
 content/_drafts/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
