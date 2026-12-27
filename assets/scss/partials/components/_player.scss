@@ -230,7 +230,7 @@ $slate-accent--dark: #7d96a8;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 80%;
+    height: 50%;
     border-radius: 3px;
     pointer-events: none;
 
@@ -246,7 +246,7 @@ $slate-accent--dark: #7d96a8;
   &__vol-thumb {
     position: absolute;
     left: 50%;
-    bottom: 80%;
+    bottom: 50%;
     width: 9px;
     height: 9px;
     border-radius: 50%;

@@ -461,7 +461,7 @@
     var elVolThumb = document.getElementById('mplayer-vol-thumb');
 
     var parsedDefaultVol = parseFloat(root.dataset.volume);
-    var defaultVolume = Number.isFinite(parsedDefaultVol) ? Math.max(0, Math.min(1, parsedDefaultVol)) : 0.8;
+    var defaultVolume = Number.isFinite(parsedDefaultVol) ? Math.max(0, Math.min(1, parsedDefaultVol)) : 0.5;
     var savedVolRaw = getPref(PREF_VOLUME_KEY);
     var parsedSavedVol = savedVolRaw !== null ? parseFloat(savedVolRaw) : NaN;
     var currentVolume = Number.isFinite(parsedSavedVol) ? Math.max(0, Math.min(1, parsedSavedVol)) : defaultVolume;

@@ -1,7 +1,7 @@
 {{- $playlist := site.Data.playlist -}}
 {{- if and $playlist $playlist.enabled $playlist.tracks -}}
   {{- $first := index $playlist.tracks 0 -}}
-  {{- $defaultVol := $playlist.volume | default 0.8 -}}
+  {{- $defaultVol := $playlist.volume | default 0.5 -}}
   {{- $defaultVolPct := math.Round (mul (float $defaultVol) 100) -}}
   <div
     class="mplayer"
