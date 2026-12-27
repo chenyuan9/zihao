@@ -4,7 +4,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https://img.magiskxzy.org data: https:; media-src 'self' https://img.magiskxzy.org blob:; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://img.magiskxzy.org; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://utteranc.es; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https://img.magiskxzy.org data: https:; media-src 'self' https://img.magiskxzy.org blob:; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://img.magiskxzy.org; frame-src 'self' https://utteranc.es; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 # Long-lived immutable cache for fingerprinted Hugo assets
 /scss/*
