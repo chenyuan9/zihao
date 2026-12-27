@@ -34,7 +34,7 @@
   {{- else if .Params.images -}}
     {{- $shareImage = (index .Params.images 0) | absURL -}}
   {{- else if and .IsPage (not .IsHome) -}}
-    {{- $imgMatches := findRESubmatch <img[^>]+src=["']([^"']+)["'] .Content 1 -}}
+    {{- $imgMatches := findRESubmatch `<img[^>]+src=["']([^"']+)["']` .Content 1 -}}
     {{- if $imgMatches -}}
       {{- $shareImage = (index (index $imgMatches 0) 1) | absURL -}}
     {{- end -}}
