@@ -12,13 +12,38 @@
   {{- hugo.Generator -}}
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="author" content="{{ .Site.Params.author }}" />
+  {{- $shareTitle := .Site.Title -}}
+  {{- if and (not .IsHome) .Title -}}
+    {{- $shareTitle = .Title -}}
+  {{- end -}}
   {{- $metaDesc := .Site.Params.description -}}
   {{- if .Params.description -}}
     {{- $metaDesc = .Params.description -}}
-  {{- else if and .IsPage .Summary -}}
+  {{- else if and .IsPage (not .IsHome) -}}
     {{- $plainSummary := .Summary | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+    {{- if not $plainSummary -}}
+      {{- $plainSummary = .Plain | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+    {{- end -}}
     {{- if $plainSummary -}}
-      {{- $metaDesc = $plainSummary | truncate 160 -}}
+      {{- $metaDesc = $plainSummary | truncate 140 -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $shareImage := "" -}}
+  {{- if .Params.thumbnail -}}
+    {{- $shareImage = .Params.thumbnail | absURL -}}
+  {{- else if .Params.images -}}
+    {{- $shareImage = (index .Params.images 0) | absURL -}}
+  {{- else if and .IsPage (not .IsHome) -}}
+    {{- $imgMatches := findRESubmatch <img[^>]+src=["']([^"']+)["'] .Content 1 -}}
+    {{- if $imgMatches -}}
+      {{- $shareImage = (index (index $imgMatches 0) 1) | absURL -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $shareImage -}}
+    {{- if .Site.Params.images -}}
+      {{- $shareImage = (index .Site.Params.images 0) | absURL -}}
+    {{- else if .Site.Params.profilePicture -}}
+      {{- $shareImage = .Site.Params.profilePicture | absURL -}}
     {{- end -}}
   {{- end -}}
   <meta name="description" content="{{ $metaDesc }}" />
@@ -191,16 +216,44 @@
     {{- partial "analytics/umami" . -}}
   {{ end }}
 
-  <!-- Twitter Cards -->
-  {{ template "_internal/twitter_cards.html" . }}
-  {{- if and .Params.thumbnail (not .Params.images) }}
-    <meta name="twitter:image" content="{{ .Params.thumbnail | absURL }}" />
+  <!-- Schema / QQ / WeChat Share Microdata -->
+  <meta itemprop="name" content="{{ $shareTitle }}" />
+  <meta itemprop="description" content="{{ $metaDesc }}" />
+  {{- with $shareImage }}
+    <meta itemprop="image" content="{{ . }}" />
   {{- end }}
 
-  <!-- Open Graph -->
-  {{ template "_internal/opengraph.html" . }}
-  {{- if and .Params.thumbnail (not .Params.images) }}
-    <meta property="og:image" content="{{ .Params.thumbnail | absURL }}" />
+  <!-- Open Graph (Telegram / Discord / WeChat Favorites / iMessage) -->
+  <meta property="og:url" content="{{ .Permalink }}" />
+  <meta property="og:site_name" content="{{ .Site.Title }}" />
+  <meta property="og:title" content="{{ $shareTitle }}" />
+  <meta property="og:description" content="{{ $metaDesc }}" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:type" content="{{ if and .IsPage (not .IsHome) }}article{{ else }}website{{ end }}" />
+  {{- with $shareImage }}
+    <meta property="og:image" content="{{ . }}" />
+  {{- end }}
+  {{- if and .IsPage (not .IsHome) }}
+    {{- if not .PublishDate.IsZero }}
+      <meta property="article:published_time" content="{{ .PublishDate.Format "2006-01-02T15:04:05-07:00" }}" />
+    {{- end }}
+    {{- if not .Lastmod.IsZero }}
+      <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}" />
+    {{- end }}
+    {{- with .Section }}
+      <meta property="article:section" content="{{ . }}" />
+    {{- end }}
+    {{- range .Params.tags }}
+      <meta property="article:tag" content="{{ . }}" />
+    {{- end }}
+  {{- end }}
+
+  <!-- Twitter / X Cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ $shareTitle }}" />
+  <meta name="twitter:description" content="{{ $metaDesc }}" />
+  {{- with $shareImage }}
+    <meta name="twitter:image" content="{{ . }}" />
   {{- end }}
 
   <!-- Schema.org -->
