@@ -20,3 +20,11 @@ tracks:
     artist: "Haru"
     url: "/audio/call-of-silence.mp3"
     cover: "/audio/call-of-silence-cover.webp"
+
+  - title: "La La Land"
+    artist: "VOLT Distress"
+    url: "https://img.magiskxzy.org/audio/VOLT%20Distress%20-%20La%20La%20Land.mp3"
+
+  - title: "Ø"
+    artist: "the tumbled sea"
+    url: "https://img.magiskxzy.org/audio/the%20tumbled%20sea%20-%20%C3%98.mp3"
