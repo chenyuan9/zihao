@@ -2,20 +2,26 @@
   cursor: zoom-in;
 }
 
-html.lightbox-open {
+html.lightbox-open,
+html.lightbox-open body {
   overflow: hidden;
 }
 
 .lightbox {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(15, 20, 23, 0.92);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(10, 14, 17, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   transition: opacity 0.18s ease;
   user-select: none;
@@ -28,71 +34,27 @@ html.lightbox-open {
     opacity: 1;
   }
 
-  &__topbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 56px;
-    padding: 0 16px 0 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  &__counter {
-    font-size: 1.4rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    color: rgba(255, 255, 255, 0.85);
-    letter-spacing: 0.5px;
-  }
-
-  &__close {
-    pointer-events: auto;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: none;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
-    font-size: 1.8rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.18s ease, transform 0.15s ease;
-
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.22);
-      transform: scale(1.05);
-    }
-  }
-
   &__stage {
     width: 100%;
     height: 100%;
-    padding: 64px 68px 48px;
+    padding: 0;
     box-sizing: border-box;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-
-    @media screen and (max-width: 720px) {
-      padding: 60px 14px 44px;
-    }
+    cursor: zoom-out;
   }
 
   &__img {
-    max-width: 100%;
-    max-height: calc(100vh - 130px);
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100vw;
+    max-height: 100vh;
+    max-height: 100dvh;
     object-fit: contain;
-    border-radius: 4px;
     cursor: zoom-out;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
-    transform: scale(0.92);
+    transform: scale(0.96);
     transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 0, 0.2, 1);
     opacity: 1;
 
@@ -105,13 +67,50 @@ html.lightbox-open {
     }
   }
 
+  &__footer {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 3;
+    max-width: calc(100vw - 32px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+
+    @media screen and (max-width: 720px) {
+      bottom: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   &__caption {
-    margin-top: 12px;
-    max-width: 85%;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background-color: rgba(15, 20, 23, 0.58);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     text-align: center;
     font-size: 1.35rem;
     line-height: 1.5;
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  &__counter {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: rgba(15, 20, 23, 0.58);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-size: 1.35rem;
+    line-height: 1.3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.9);
+    letter-spacing: 0.5px;
   }
 
   &__nav {
@@ -123,7 +122,9 @@ html.lightbox-open {
     height: 46px;
     border-radius: 50%;
     border: none;
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(15, 20, 23, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     color: #ffffff;
     font-size: 1.8rem;
     cursor: pointer;
@@ -133,7 +134,7 @@ html.lightbox-open {
     transition: background-color 0.18s ease, transform 0.15s ease;
 
     &:hover {
-      background-color: rgba(255, 255, 255, 0.25);
+      background-color: rgba(15, 20, 23, 0.72);
     }
 
     &--prev {
@@ -148,7 +149,7 @@ html.lightbox-open {
       width: 40px;
       height: 40px;
       font-size: 1.5rem;
-      background-color: rgba(255, 255, 255, 0.16);
+      background-color: rgba(15, 20, 23, 0.5);
 
       &--prev {
         left: 10px;
