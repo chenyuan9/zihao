@@ -3,11 +3,11 @@
 
   var overlay = null;
   var imgEl = null;
+  var footerEl = null;
   var captionEl = null;
   var counterEl = null;
   var prevBtn = null;
   var nextBtn = null;
-  var closeBtn = null;
 
   var gallery = [];
   var currentIndex = 0;
@@ -25,33 +25,29 @@
     overlay.setAttribute('hidden', '');
 
     overlay.innerHTML =
-      '<div class="lightbox__topbar">' +
-      '  <span class="lightbox__counter" id="lightbox-counter"></span>' +
-      '  <button type="button" class="lightbox__close" id="lightbox-close" aria-label="关闭预览" title="关闭 (Esc)">' +
-      '    <i class="fas fa-times" aria-hidden="true"></i>' +
-      '  </button>' +
-      '</div>' +
       '<button type="button" class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="上一张" title="上一张 (←)">' +
       '  <i class="fas fa-chevron-left" aria-hidden="true"></i>' +
       '</button>' +
       '<div class="lightbox__stage">' +
       '  <img class="lightbox__img" id="lightbox-img" alt="" />' +
-      '  <div class="lightbox__caption" id="lightbox-caption"></div>' +
       '</div>' +
       '<button type="button" class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="下一张" title="下一张 (→)">' +
       '  <i class="fas fa-chevron-right" aria-hidden="true"></i>' +
-      '</button>';
+      '</button>' +
+      '<div class="lightbox__footer" id="lightbox-footer">' +
+      '  <div class="lightbox__caption" id="lightbox-caption"></div>' +
+      '  <span class="lightbox__counter" id="lightbox-counter"></span>' +
+      '</div>';
 
     document.body.appendChild(overlay);
 
     imgEl = document.getElementById('lightbox-img');
+    footerEl = document.getElementById('lightbox-footer');
     captionEl = document.getElementById('lightbox-caption');
     counterEl = document.getElementById('lightbox-counter');
     prevBtn = document.getElementById('lightbox-prev');
     nextBtn = document.getElementById('lightbox-next');
-    closeBtn = document.getElementById('lightbox-close');
 
-    closeBtn.addEventListener('click', closeLightbox);
     prevBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       step(-1);
@@ -140,6 +136,8 @@
 
     var multiple = gallery.length > 1;
     counterEl.textContent = multiple ? (currentIndex + 1) + ' / ' + gallery.length : '';
+    counterEl.style.display = multiple ? '' : 'none';
+    footerEl.style.display = caption || multiple ? '' : 'none';
     prevBtn.style.display = multiple ? '' : 'none';
     nextBtn.style.display = multiple ? '' : 'none';
 
