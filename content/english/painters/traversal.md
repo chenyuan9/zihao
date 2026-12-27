@@ -4,17 +4,14 @@ output: html_document
 date: "2025-04-30"
 ---
 
-> <center>在此，在熵之国度的消逝者中，</center> 
-
-> <center>做一只鸣响的杯子，在鸣响时破碎。</center>
-
-> <center>去存在———于此同时洞悉</center>
-
-> <center>非存在的暗示， 以及你内心感应的无限根基，</center>
-
-> <center>于是你能圆满完成它们，仅此一次......</center>
-
-> ##### <p align="right">---楔子</p>
+> <div style="text-align: center; line-height: 2.1; padding: 0.55em 0.6em 0.25em;">
+> 在此，在熵之国度的消逝者中，<br />
+> 做一只鸣响的杯子，在鸣响时破碎。<br />
+> 去存在——于此同时洞悉<br />
+> 非存在的暗示，以及你内心感应的无限根基，<br />
+> 于是你能圆满完成它们，仅此一次……
+> </div>
+> <div style="text-align: right; font-size: 0.9em; opacity: 0.72; padding: 0.15em 0.8em 0.35em;">—— 楔子</div>
 
 <!--more-->
 
