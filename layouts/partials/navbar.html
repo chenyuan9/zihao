@@ -45,7 +45,7 @@
           </a>
         </div>
       {{ end }}
-      <a role="button" class="navbar-burger" data-target="navMenu" aria-label="展开导航菜单" aria-expanded="false">
+      <a role="button" tabindex="0" class="navbar-burger" data-target="navMenu" aria-label="展开导航菜单" aria-expanded="false">
         <span aria-hidden="true" class="navbar-burger__line"></span>
         <span aria-hidden="true" class="navbar-burger__line"></span>
         <span aria-hidden="true" class="navbar-burger__line"></span>
@@ -143,7 +143,7 @@
       {{ if not .Site.Params.disableThemeSwitcher }}
         <li class="nav__list-item nav__list-item--theme">
           <div class="themeswitch">
-            <a title="Switch Theme">
+            <a role="button" tabindex="0" title="Switch Theme" aria-label="切换浅色或深色模式">
               <i class="fas fa-adjust fa-fw" aria-hidden="true"></i>
             </a>
           </div>

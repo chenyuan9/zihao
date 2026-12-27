@@ -59,6 +59,29 @@
     var surfaces = [];
     var targetCache = new WeakMap();
     var lastTime = 0;
+    var surfacesDirty = true;
+    var resizeObserver = null;
+
+    function markSurfacesDirty() {
+      surfacesDirty = true;
+    }
+
+    function teardownResizeObserver() {
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+    }
+
+    function setupResizeObserver() {
+      teardownResizeObserver();
+      if (typeof window.ResizeObserver !== 'function') return;
+      resizeObserver = new window.ResizeObserver(markSurfacesDirty);
+      var mainEl = document.querySelector('main.wrapper__main');
+      if (mainEl) resizeObserver.observe(mainEl);
+      var playerEl = document.getElementById('mplayer');
+      if (playerEl) resizeObserver.observe(playerEl);
+    }
 
     /* Minimalist frosted toggle button at bottom-right */
     var toggleBtn = document.createElement('button');
@@ -120,11 +143,11 @@
       return arr;
     }
 
-    function getSurfaceState(el, kind) {
+    function getSurfaceState(el, kind, rect) {
       var state = targetCache.get(el);
-      var rect = el.getBoundingClientRect();
+      var box = rect || el.getBoundingClientRect();
       var binWidth = 4;
-      var bins = Math.max(12, Math.round(rect.width / binWidth));
+      var bins = Math.max(12, Math.round(box.width / binWidth));
       var cornerPx = kind === 'player' ? 16 : 12;
       var cornerBins = Math.max(2, Math.min(Math.floor(bins / 4), Math.round(cornerPx / binWidth)));
       var maxH = kind === 'player' ? 7.5 : 8.5;
@@ -162,9 +185,10 @@
           el: item.el,
           kind: item.kind,
           rect: rect,
-          state: getSurfaceState(item.el, item.kind)
+          state: getSurfaceState(item.el, item.kind, rect)
         });
       }
+      surfacesDirty = false;
     }
 
     function relaxDrift(state) {
@@ -290,13 +314,17 @@
       var targetCount = width < 768 ? 22 : 38;
       while (flakes.length < targetCount) flakes.push(createFlake(false));
       if (flakes.length > targetCount) flakes.length = targetCount;
+      markSurfacesDirty();
     }
 
     function frame(ts) {
-      if (!active || !ctx) return;
+      if (!active || !ctx) {
+        rafId = null;
+        return;
+      }
       if (document.hidden) {
         lastTime = 0;
-        rafId = window.requestAnimationFrame(frame);
+        rafId = null;
         return;
       }
 
@@ -304,7 +332,9 @@
       lastTime = ts;
 
       ctx.clearRect(0, 0, width, height);
-      collectSurfaces();
+      if (surfacesDirty) {
+        collectSurfaces();
+      }
 
       var dark = isDarkTheme();
 
@@ -351,6 +381,25 @@
       rafId = window.requestAnimationFrame(frame);
     }
 
+    function scheduleLoop() {
+      if (!active || !ctx || document.hidden || rafId) return;
+      lastTime = 0;
+      rafId = window.requestAnimationFrame(frame);
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        lastTime = 0;
+      } else if (active && canvas) {
+        markSurfacesDirty();
+        scheduleLoop();
+      }
+    }
+
     function start() {
       if (!canvas) {
         canvas = document.createElement('canvas');
@@ -360,9 +409,13 @@
         ctx = canvas.getContext('2d');
       }
       resize();
-      lastTime = 0;
-      if (rafId) window.cancelAnimationFrame(rafId);
-      rafId = window.requestAnimationFrame(frame);
+      setupResizeObserver();
+      collectSurfaces();
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      scheduleLoop();
     }
 
     function stop() {
@@ -370,6 +423,8 @@
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
+      teardownResizeObserver();
+      surfaces = [];
       if (canvas && canvas.parentNode) {
         canvas.parentNode.removeChild(canvas);
       }
@@ -386,12 +441,19 @@
     });
 
     window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('scroll', markSurfacesDirty, { passive: true });
+    window.addEventListener('load', markSurfacesDirty, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
     document.body.appendChild(toggleBtn);
     updateToggleUI();
     if (active) start();
 
     window.__seasonalSnowRefresh = function () {
-      if (active && canvas) collectSurfaces();
+      markSurfacesDirty();
+      if (active && canvas) {
+        setupResizeObserver();
+        collectSurfaces();
+      }
     };
   }
 

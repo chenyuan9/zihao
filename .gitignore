@@ -9,6 +9,10 @@ Reference/
 # Drafts (local only, never pushed)
 content/_drafts/
 
+# Python
+__pycache__/
+*.py[cod]
+
 # OS / Editor
 .DS_Store
 Thumbs.db

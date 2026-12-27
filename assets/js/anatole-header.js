@@ -3,10 +3,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('nav');
   if (navbarBurgers.length > 0) {
     navbarBurgers.forEach((navbarBurger) => {
-      navbarBurger.addEventListener('click', () => {
+      const toggleMenu = () => {
         const opened = navbarBurger.classList.toggle('nav--active');
         navbarBurger.setAttribute('aria-expanded', opened ? 'true' : 'false');
         if (nav) nav.classList.toggle('nav--active', opened);
+      };
+      navbarBurger.addEventListener('click', toggleMenu);
+      navbarBurger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleMenu();
+        }
       });
     });
   }

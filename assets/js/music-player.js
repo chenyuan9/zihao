@@ -387,6 +387,52 @@
     });
   }
 
+  var PREF_PAUSED_KEY = 'magisk_mplayer_paused';
+  var PREF_MUTED_KEY = 'magisk_mplayer_muted';
+
+  function getPref(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setPref(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {}
+  }
+
+  function isSafeCoverUrl(url) {
+    if (!url || typeof url !== 'string') return false;
+    try {
+      var parsed = new URL(url, window.location.href);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function renderCoverNode(container, coverUrl, title, discClass) {
+    if (!container) return;
+    while (container.firstChild) {
+      container.removeChild(container.firstChild);
+    }
+    if (isSafeCoverUrl(coverUrl)) {
+      var img = document.createElement('img');
+      img.src = coverUrl;
+      img.alt = title || '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      container.appendChild(img);
+    } else {
+      var icon = document.createElement('i');
+      icon.className = 'fas fa-compact-disc ' + discClass;
+      container.appendChild(icon);
+    }
+  }
+
   /* ---------- 1. Global Sidebar Music Player (Poster + Play + Volume + Bottom Progress Bar) ---------- */
   function initSidebarPlayer() {
     var root = document.getElementById('mplayer');
@@ -413,10 +459,19 @@
     var queuePos = 0;
     var currentIndex = 0;
     var isPlaying = false;
-    var isMuted = false;
+    var isMuted = getPref(PREF_MUTED_KEY) === '1';
     var isSeeking = false;
     var lastPct = 0;
     var engine = null;
+
+    function syncMuteUI() {
+      if (elMuteIcon) {
+        elMuteIcon.className = isMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+      }
+      if (elMute) {
+        elMute.classList.toggle('is-muted', isMuted);
+      }
+    }
 
     function syncMobileButtons() {
       var track = tracks[currentIndex] || {};
@@ -428,11 +483,7 @@
         var cov = btn.querySelector('.mobile-bar__player-cover');
         if (cov && btn.dataset.coverTrack !== String(currentIndex)) {
           btn.dataset.coverTrack = String(currentIndex);
-          if (track.cover) {
-            cov.innerHTML = '<img src="' + track.cover + '" alt="' + (track.title || '') + '" loading="lazy" />';
-          } else {
-            cov.innerHTML = '<i class="fas fa-compact-disc mobile-bar__player-disc"></i>';
-          }
+          renderCoverNode(cov, track.cover, track.title, 'mobile-bar__player-disc');
         }
       });
     }
@@ -443,8 +494,8 @@
         if (btn.dataset.mpBound === '1') return;
         btn.dataset.mpBound = '1';
         btn.addEventListener('click', function () {
-          if (isPlaying) pause();
-          else play();
+          if (isPlaying) pause(false);
+          else play(false);
         });
       });
       syncMobileButtons();
@@ -471,7 +522,7 @@
 
     var controller = {
       pauseExternal: function () {
-        if (isPlaying) pause();
+        if (isPlaying) pause(true);
       }
     };
 
@@ -484,11 +535,7 @@
 
     function updateCover(coverUrl, title) {
       elCover.title = title || '';
-      if (coverUrl) {
-        elCover.innerHTML = '<img src="' + coverUrl + '" alt="' + (title || '') + '" loading="lazy" />';
-      } else {
-        elCover.innerHTML = '<i class="fas fa-compact-disc mplayer__disc-icon"></i>';
-      }
+      renderCoverNode(elCover, coverUrl, title, 'mplayer__disc-icon');
     }
 
     function loadTrack(index, autoPlay) {
@@ -526,13 +573,13 @@
       engine.setMuted(isMuted);
 
       if (autoPlay) {
-        play();
+        play(true);
       } else {
         setPlayingUI(false);
       }
     }
 
-    var userPaused = false;
+    var userPaused = getPref(PREF_PAUSED_KEY) === '1';
     var unlockArmed = false;
     var unlockEvents = ['click', 'touchend', 'pointerdown', 'keydown'];
 
@@ -570,6 +617,7 @@
       if (!engine) return;
       if (!isAutoAttempt) {
         userPaused = false;
+        setPref(PREF_PAUSED_KEY, '0');
         disarmAutoplayUnlock();
       }
       claimPlayback(controller);
@@ -590,23 +638,26 @@
       }
     }
 
-    function pause() {
+    function pause(isExternal) {
       userPaused = true;
+      if (!isExternal) {
+        setPref(PREF_PAUSED_KEY, '1');
+      }
       disarmAutoplayUnlock();
       if (engine) engine.pause();
       setPlayingUI(false);
     }
 
     elPlay.addEventListener('click', function () {
-      if (isPlaying) pause();
-      else play();
+      if (isPlaying) pause(false);
+      else play(false);
     });
 
     elMute.addEventListener('click', function () {
       isMuted = !isMuted;
+      setPref(PREF_MUTED_KEY, isMuted ? '1' : '0');
       if (engine) engine.setMuted(isMuted);
-      elMuteIcon.className = isMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
-      elMute.classList.toggle('is-muted', isMuted);
+      syncMuteUI();
     });
 
     bindProgressScrubber(elProgress, elProgressBar, {
@@ -618,11 +669,14 @@
       }
     });
 
+    syncMuteUI();
     queue = buildShuffledQueue();
     queuePos = 0;
     loadTrack(queue[queuePos], false);
     bindMobileButtons(document);
-    play(true);
+    if (!userPaused) {
+      play(true);
+    }
   }
 
   /* ---------- 2. Single-Article Inline Music Shortcode Cards ---------- */
@@ -739,10 +793,17 @@
     var burgers = mainEl.querySelectorAll('.navbar-burger');
     var nav = mainEl.querySelector('nav');
     burgers.forEach(function (burger) {
-      burger.addEventListener('click', function () {
+      var toggleMenu = function () {
         var opened = burger.classList.toggle('nav--active');
         burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
         if (nav) nav.classList.toggle('nav--active', opened);
+      };
+      burger.addEventListener('click', toggleMenu);
+      burger.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleMenu();
+        }
       });
     });
 
@@ -752,6 +813,12 @@
         if (btn.dataset.themeBound === '1') return;
         btn.dataset.themeBound = '1';
         btn.addEventListener('click', window.switchTheme, false);
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            window.switchTheme();
+          }
+        });
       });
     }
 
@@ -761,7 +828,9 @@
       window.mediumZoom(mainEl.querySelectorAll('div.post__content img'));
     }
 
-    if (typeof window.renderMathInElement === 'function') {
+    if (typeof window.renderBlogMath === 'function') {
+      window.renderBlogMath(mainEl);
+    } else if (typeof window.renderMathInElement === 'function') {
       try {
         window.renderMathInElement(mainEl);
       } catch (e) {}
@@ -809,6 +878,46 @@
     return true;
   }
 
+  var pjaxNavSeq = 0;
+  var pjaxAbortController = null;
+  var pjaxCurrentDocKey = window.location.pathname + window.location.search;
+
+  function syncHeadAndSidebar(doc) {
+    var curSidebar = document.querySelector('aside.wrapper__sidebar');
+    var nextSidebar = doc.querySelector('aside.wrapper__sidebar');
+    if (curSidebar && nextSidebar) {
+      curSidebar.className = nextSidebar.className;
+    }
+
+    var nextCanonical = doc.querySelector('link[rel="canonical"]');
+    if (nextCanonical) {
+      var curCanonical = document.querySelector('link[rel="canonical"]');
+      if (curCanonical) {
+        curCanonical.setAttribute('href', nextCanonical.getAttribute('href') || '');
+      }
+    }
+
+    var nextDesc = doc.querySelector('meta[name="description"]');
+    if (nextDesc) {
+      var curDesc = document.querySelector('meta[name="description"]');
+      if (curDesc) {
+        curDesc.setAttribute('content', nextDesc.getAttribute('content') || '');
+      }
+    }
+  }
+
+  function findAnchorTarget(hash) {
+    if (!hash || hash.length <= 1) return null;
+    var raw = hash.slice(1);
+    var target = document.getElementById(raw);
+    if (target) return target;
+    try {
+      return document.getElementById(decodeURIComponent(raw));
+    } catch (e) {
+      return null;
+    }
+  }
+
   function navigateTo(url, pushState) {
     var mainEl = document.querySelector('main.wrapper__main');
     if (!mainEl) {
@@ -816,13 +925,39 @@
       return;
     }
 
+    var targetUrl;
+    try {
+      targetUrl = new URL(url, window.location.href);
+    } catch (e) {
+      window.location.href = url;
+      return;
+    }
+    if (targetUrl.origin !== window.location.origin) {
+      window.location.href = url;
+      return;
+    }
+
+    var seq = (pjaxNavSeq += 1);
+    if (pjaxAbortController) {
+      pjaxAbortController.abort();
+      pjaxAbortController = null;
+    }
+    var controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+    pjaxAbortController = controller;
+
+    var fetchOpts = { headers: { 'X-Requested-With': 'mplayer-pjax' } };
+    if (controller) fetchOpts.signal = controller.signal;
+
     mainEl.classList.add('is-navigating');
-    fetch(url, { headers: { 'X-Requested-With': 'mplayer-pjax' } })
+    fetch(targetUrl.href, fetchOpts)
       .then(function (resp) {
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         return resp.text();
       })
       .then(function (html) {
+        if (seq !== pjaxNavSeq) return;
+        pjaxAbortController = null;
+
         var doc = new DOMParser().parseFromString(html, 'text/html');
         var nextMain = doc.querySelector('main.wrapper__main');
         if (!nextMain) throw new Error('No main element');
@@ -833,16 +968,17 @@
         mainEl.setAttribute('data-is-article', isArticle ? 'true' : 'false');
         document.body.classList.toggle('is-article-page', isArticle);
         document.title = doc.title || document.title;
+        syncHeadAndSidebar(doc);
 
+        pjaxCurrentDocKey = targetUrl.pathname + targetUrl.search;
         if (pushState) {
-          window.history.pushState({ pjax: true, url: url }, document.title, url);
+          window.history.pushState({ pjax: true, url: targetUrl.href }, document.title, targetUrl.href);
         }
 
         rebindMainContent(mainEl);
 
-        var parsedUrl = new URL(url, window.location.href);
-        if (parsedUrl.hash) {
-          var anchorTarget = document.getElementById(parsedUrl.hash.slice(1));
+        if (targetUrl.hash) {
+          var anchorTarget = findAnchorTarget(targetUrl.hash);
           if (anchorTarget) {
             anchorTarget.scrollIntoView();
             return;
@@ -850,14 +986,19 @@
         }
         window.scrollTo({ top: 0, behavior: 'auto' });
       })
-      .catch(function () {
-        window.location.href = url;
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        if (seq !== pjaxNavSeq) return;
+        pjaxAbortController = null;
+        window.location.href = targetUrl.href;
       });
   }
 
   function initSeamlessNav() {
     if (!document.getElementById('mplayer')) return;
     if (!window.history || !window.history.pushState || !window.DOMParser) return;
+
+    pjaxCurrentDocKey = window.location.pathname + window.location.search;
 
     document.addEventListener('click', function (event) {
       var anchor = event.target.closest('a');
@@ -867,6 +1008,14 @@
     });
 
     window.addEventListener('popstate', function () {
+      var nextDocKey = window.location.pathname + window.location.search;
+      if (nextDocKey === pjaxCurrentDocKey) {
+        if (window.location.hash) {
+          var anchorTarget = findAnchorTarget(window.location.hash);
+          if (anchorTarget) anchorTarget.scrollIntoView();
+        }
+        return;
+      }
       navigateTo(window.location.href, false);
     });
   }
