@@ -1,6 +1,7 @@
-/* ---------- Seasonal Winter Snow & Delicate Corner Frost ---------- */
+/* ---------- Seasonal Four-Season Ambient Effects & Corner Motifs ---------- */
 
-.seasonal-snow-canvas {
+.seasonal-snow-canvas,
+.seasonal-canvas {
   position: fixed;
   top: 0;
   left: 0;
@@ -25,7 +26,7 @@
   align-items: center;
   justify-content: center;
   opacity: 0.42;
-  transition: opacity 0.2s ease, transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 
   .theme--light & {
     background-color: rgba(255, 255, 255, 0.82);
@@ -45,6 +46,42 @@
     opacity: 0.78;
   }
 
+  &.is-active[data-season='spring'] {
+    .theme--light & {
+      color: #b86c82;
+      border-color: rgba(212, 138, 160, 0.28);
+    }
+
+    .theme--dark & {
+      color: #e4a8ba;
+      border-color: rgba(236, 176, 196, 0.26);
+    }
+  }
+
+  &.is-active[data-season='summer'] {
+    .theme--light & {
+      color: #9e8232;
+      border-color: rgba(188, 160, 68, 0.28);
+    }
+
+    .theme--dark & {
+      color: #d6e486;
+      border-color: rgba(214, 228, 134, 0.26);
+    }
+  }
+
+  &.is-active[data-season='autumn'] {
+    .theme--light & {
+      color: #a8643c;
+      border-color: rgba(194, 124, 72, 0.28);
+    }
+
+    .theme--dark & {
+      color: #dca66c;
+      border-color: rgba(220, 166, 108, 0.26);
+    }
+  }
+
   &:hover {
     opacity: 1;
     transform: translateY(-1px);
@@ -55,7 +92,7 @@
   }
 }
 
-/* Subtle crystalline frost inside sidebar player corners when snow is active */
+/* Subtle seasonal corner motif inside sidebar player */
 .mplayer {
   position: relative;
 }
@@ -66,7 +103,7 @@
   z-index: 1;
 }
 
-@keyframes seasonal-frost-in {
+@keyframes seasonal-motif-in {
   from {
     opacity: 0;
   }
@@ -75,8 +112,16 @@
   }
 }
 
+body.is-seasonal-winter .mplayer::before,
+body.is-seasonal-winter .mplayer::after,
 body.is-seasonal-snow .mplayer::before,
-body.is-seasonal-snow .mplayer::after {
+body.is-seasonal-snow .mplayer::after,
+body.is-seasonal-spring .mplayer::before,
+body.is-seasonal-spring .mplayer::after,
+body.is-seasonal-summer .mplayer::before,
+body.is-seasonal-summer .mplayer::after,
+body.is-seasonal-autumn .mplayer::before,
+body.is-seasonal-autumn .mplayer::after {
   content: '';
   position: absolute;
   bottom: 3px;
@@ -87,23 +132,64 @@ body.is-seasonal-snow .mplayer::after {
   z-index: 0;
   background-repeat: no-repeat;
   background-size: contain;
-  animation: seasonal-frost-in 1.6s ease both;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none'%3E%3Cg stroke='%2388b0cf' stroke-linecap='round' opacity='0.55'%3E%3Cpath d='M0 48 C10 38 18 28 30 22' stroke-width='0.9'/%3E%3Cpath d='M8 40 L6 31 M13 35 L19 36 M17 31 L16 24 M23 26 L28 28' stroke-width='0.7'/%3E%3Cpath d='M0 48 C14 44 26 42 42 44' stroke-width='0.8'/%3E%3Cpath d='M16 44 L21 39 M26 43 L31 38 M34 43 L38 40' stroke-width='0.65'/%3E%3Cpath d='M0 48 C5 35 6 22 10 10' stroke-width='0.75'/%3E%3Cpath d='M4 34 L10 29 M6 24 L11 21 M8 17 L13 15' stroke-width='0.6'/%3E%3C/g%3E%3Cg fill='%239bc0dc' opacity='0.45'%3E%3Ccircle cx='12' cy='42' r='1'/%3E%3Ccircle cx='24' cy='35' r='0.9'/%3E%3Ccircle cx='34' cy='28' r='0.7'/%3E%3Ccircle cx='7' cy='26' r='0.8'/%3E%3Ccircle cx='46' cy='43' r='0.8'/%3E%3Ccircle cx='19' cy='18' r='0.65'/%3E%3C/g%3E%3C/svg%3E");
+  animation: seasonal-motif-in 1.6s ease both;
 }
 
-body.is-seasonal-snow .mplayer::before {
+body.is-seasonal-winter .mplayer::before,
+body.is-seasonal-snow .mplayer::before,
+body.is-seasonal-spring .mplayer::before,
+body.is-seasonal-summer .mplayer::before,
+body.is-seasonal-autumn .mplayer::before {
   left: 0;
   background-position: left bottom;
 }
 
-body.is-seasonal-snow .mplayer::after {
+body.is-seasonal-winter .mplayer::after,
+body.is-seasonal-snow .mplayer::after,
+body.is-seasonal-spring .mplayer::after,
+body.is-seasonal-summer .mplayer::after,
+body.is-seasonal-autumn .mplayer::after {
   right: 0;
   transform: scaleX(-1);
   background-position: left bottom;
 }
 
+/* Winter: crystalline frost */
+body.is-seasonal-winter .mplayer::before,
+body.is-seasonal-winter .mplayer::after,
+body.is-seasonal-snow .mplayer::before,
+body.is-seasonal-snow .mplayer::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none'%3E%3Cg stroke='%2388b0cf' stroke-linecap='round' opacity='0.55'%3E%3Cpath d='M0 48 C10 38 18 28 30 22' stroke-width='0.9'/%3E%3Cpath d='M8 40 L6 31 M13 35 L19 36 M17 31 L16 24 M23 26 L28 28' stroke-width='0.7'/%3E%3Cpath d='M0 48 C14 44 26 42 42 44' stroke-width='0.8'/%3E%3Cpath d='M16 44 L21 39 M26 43 L31 38 M34 43 L38 40' stroke-width='0.65'/%3E%3Cpath d='M0 48 C5 35 6 22 10 10' stroke-width='0.75'/%3E%3Cpath d='M4 34 L10 29 M6 24 L11 21 M8 17 L13 15' stroke-width='0.6'/%3E%3C/g%3E%3Cg fill='%239bc0dc' opacity='0.45'%3E%3Ccircle cx='12' cy='42' r='1'/%3E%3Ccircle cx='24' cy='35' r='0.9'/%3E%3Ccircle cx='34' cy='28' r='0.7'/%3E%3Ccircle cx='7' cy='26' r='0.8'/%3E%3Ccircle cx='46' cy='43' r='0.8'/%3E%3Ccircle cx='19' cy='18' r='0.65'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Spring: delicate sakura twig & scattered petals */
+body.is-seasonal-spring .mplayer::before,
+body.is-seasonal-spring .mplayer::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none'%3E%3Cg stroke='%23c48a9c' stroke-linecap='round' opacity='0.48'%3E%3Cpath d='M0 48 C10 41 20 35 34 26' stroke-width='0.9'/%3E%3Cpath d='M12 40 C15 33 17 26 21 20' stroke-width='0.7'/%3E%3Cpath d='M22 33 C29 33 36 34 44 37' stroke-width='0.65'/%3E%3C/g%3E%3Cg fill='%23df9eb2' opacity='0.52'%3E%3Cellipse cx='21' cy='19' rx='2.4' ry='1.3' transform='rotate(-28 21 19)'/%3E%3Cellipse cx='35' cy='25' rx='2.6' ry='1.4' transform='rotate(18 35 25)'/%3E%3Cellipse cx='14' cy='31' rx='2' ry='1.1' transform='rotate(-45 14 31)'/%3E%3Cellipse cx='44' cy='37' rx='2.2' ry='1.2' transform='rotate(10 44 37)'/%3E%3Cellipse cx='29' cy='40' rx='1.9' ry='1' transform='rotate(-15 29 40)'/%3E%3Cellipse cx='9' cy='22' rx='1.7' ry='0.95' transform='rotate(32 9 22)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Summer: slender reeds & soft firefly glints */
+body.is-seasonal-summer .mplayer::before,
+body.is-seasonal-summer .mplayer::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none'%3E%3Cg stroke='%238aa37c' stroke-linecap='round' opacity='0.46'%3E%3Cpath d='M4 48 C5 37 8 27 14 16' stroke-width='0.85'/%3E%3Cpath d='M12 48 C16 39 22 32 30 25' stroke-width='0.75'/%3E%3Cpath d='M22 48 C27 42 34 39 43 38' stroke-width='0.7'/%3E%3C/g%3E%3Cg fill='%23c8ba58' opacity='0.62'%3E%3Ccircle cx='18' cy='19' r='1.35'/%3E%3Ccircle cx='33' cy='23' r='1.1'/%3E%3Ccircle cx='28' cy='34' r='0.95'/%3E%3Ccircle cx='44' cy='32' r='1.05'/%3E%3Ccircle cx='9' cy='29' r='0.85'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Autumn: slender branch & minimalist ginkgo fan leaves */
+body.is-seasonal-autumn .mplayer::before,
+body.is-seasonal-autumn .mplayer::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='none'%3E%3Cg stroke='%23b5824c' stroke-linecap='round' opacity='0.46'%3E%3Cpath d='M0 48 C11 40 22 34 36 27' stroke-width='0.85'/%3E%3Cpath d='M14 39 C16 32 19 26 23 21' stroke-width='0.7'/%3E%3Cpath d='M24 34 C31 35 38 37 45 41' stroke-width='0.65'/%3E%3C/g%3E%3Cg fill='%23cfa056' opacity='0.52'%3E%3Cpath d='M23 21 C19 19 18 15 21 13 C23 12 24 14 24 15 C25 14 27 13 28 15 C29 18 27 21 23 21 Z'/%3E%3Cpath d='M36 27 C34 23 36 20 39 20 C41 20 41 22 41 23 C42 22 44 23 44 25 C43 28 40 29 36 27 Z'/%3E%3Cpath d='M45 41 C43 38 45 35 48 36 C50 37 50 40 45 41 Z'/%3E%3C/g%3E%3Cg fill='%23c4744e' opacity='0.46'%3E%3Cpath d='M13 31 C10 29 10 26 13 25 C15 25 16 29 13 31 Z'/%3E%3Cpath d='M29 42 C26 40 27 37 30 37 C32 38 32 41 29 42 Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.theme--dark body.is-seasonal-winter .mplayer::before,
+.theme--dark body.is-seasonal-winter .mplayer::after,
 .theme--dark body.is-seasonal-snow .mplayer::before,
-.theme--dark body.is-seasonal-snow .mplayer::after {
+.theme--dark body.is-seasonal-snow .mplayer::after,
+.theme--dark body.is-seasonal-spring .mplayer::before,
+.theme--dark body.is-seasonal-spring .mplayer::after,
+.theme--dark body.is-seasonal-summer .mplayer::before,
+.theme--dark body.is-seasonal-summer .mplayer::after,
+.theme--dark body.is-seasonal-autumn .mplayer::before,
+.theme--dark body.is-seasonal-autumn .mplayer::after {
   filter: brightness(1.35);
   opacity: 0.65;
 }
