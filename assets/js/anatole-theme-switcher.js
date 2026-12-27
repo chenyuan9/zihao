@@ -27,6 +27,12 @@ document.addEventListener(
       if (btn.dataset.themeBound === '1') return;
       btn.dataset.themeBound = '1';
       btn.addEventListener('click', switchTheme, false);
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          switchTheme();
+        }
+      });
     });
   },
   false,

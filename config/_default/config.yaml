@@ -1,7 +1,7 @@
 baseURL: https://magiskxzy.org
-languageCode: en
+languageCode: zh-CN
 DefaultContentLanguage: en
-title: Website of Jane Doe
+title: Magisk
 theme: "anatole"
 summarylength: 10
 hasCJKLanguage: true

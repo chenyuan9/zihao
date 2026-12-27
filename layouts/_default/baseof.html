@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html
   dir="{{ .Site.Language.LanguageDirection | default "ltr" }}"
-  lang="{{- site.Language.Lang -}}"
+  lang="{{- site.Language.LanguageCode | default site.Language.Lang -}}"
   data-theme="{{- .Site.Params.displayMode -}}"
   {{ if eq .Site.Params.displayMode "dark" }}
     class="html theme--dark"

@@ -1,0 +1,88 @@
+{{- $lang := .Site.Language.LanguageCode | default .Site.LanguageCode | default "zh-CN" -}}
+{{- if .IsHome -}}
+  {{- $logo := or .Site.Params.Logo .Site.Params.profilePicture -}}
+  {{- $schema := dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" .Site.Title
+    "url" .Site.BaseURL
+    "description" (.Site.Params.description | default "")
+    "inLanguage" $lang
+  -}}
+  {{- with $logo -}}
+    {{- $schema = merge $schema (dict "thumbnailUrl" (. | absURL)) -}}
+  {{- end -}}
+  {{- with .Site.Params.copyright -}}
+    {{- $schema = merge $schema (dict "license" .) -}}
+  {{- end -}}
+  <script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
+{{- else if .IsPage -}}
+  {{- $author := or .Params.author .Site.Params.author -}}
+  {{- $favicon := .Site.Params.favicon | absURL -}}
+  {{- $desc := "" -}}
+  {{- if .Description -}}
+    {{- $desc = .Description -}}
+  {{- else if .Summary -}}
+    {{- $desc = .Summary | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace | truncate 200 -}}
+  {{- else -}}
+    {{- $desc = .Site.Params.description | default "" -}}
+  {{- end -}}
+
+  {{- $images := slice -}}
+  {{- if .Params.images -}}
+    {{- range .Params.images -}}
+      {{- $images = $images | append (. | absURL) -}}
+    {{- end -}}
+  {{- else if .Params.thumbnail -}}
+    {{- $images = $images | append (.Params.thumbnail | absURL) -}}
+  {{- else if .Site.Params.images -}}
+    {{- range .Site.Params.images -}}
+      {{- $images = $images | append (. | absURL) -}}
+    {{- end -}}
+  {{- else if .Site.Params.profilePicture -}}
+    {{- $images = $images | append (.Site.Params.profilePicture | absURL) -}}
+  {{- end -}}
+
+  {{- $person := dict "@type" "Person" "name" $author -}}
+  {{- $publisher := dict
+    "@type" "Organization"
+    "name" $author
+    "url" .Site.BaseURL
+    "logo" (dict
+      "@type" "ImageObject"
+      "url" (printf "%sfavicon-32x32.png" $favicon)
+      "width" 32
+      "height" 32
+    )
+  -}}
+
+  {{- $schema := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "articleSection" .Section
+    "name" .Title
+    "headline" .Title
+    "description" $desc
+    "inLanguage" $lang
+    "isFamilyFriendly" true
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+    "author" $person
+    "creator" $person
+    "accountablePerson" $person
+    "copyrightHolder" $person
+    "copyrightYear" (.Date.Format "2006")
+    "dateCreated" (.Date.Format "2006-01-02T15:04:05Z07:00")
+    "datePublished" (.PublishDate.Format "2006-01-02T15:04:05Z07:00")
+    "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+    "publisher" $publisher
+    "image" $images
+    "url" .Permalink
+    "wordCount" .WordCount
+    "genre" (.Params.categories | default (slice))
+    "keywords" (.Params.tags | default (slice))
+  -}}
+  {{- with .Params.lead -}}
+    {{- $schema = merge $schema (dict "alternativeHeadline" .) -}}
+  {{- end -}}
+  <script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
+{{- end -}}

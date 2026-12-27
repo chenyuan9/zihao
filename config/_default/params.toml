@@ -11,11 +11,11 @@ customCss = []
 # example ["js/custom.js"]
 customJs = [] 
 mainSections = ["iris"]
-#images = ["images/site-feature-image.png"]
+images = ["images/profilezzz.jpg"]
 doNotLoadAnimations = false
 # Form Spree Contact Form
-contactFormAction = "https://formspree.io/f/your-form-hash-here"
-contactFormReCaptcha = "your-site-key-here"
+# contactFormAction = "https://formspree.io/f/your-form-hash-here"
+# contactFormReCaptcha = "your-site-key-here"
 # Google Fonts
 #googleFonts = ["Indie+Flower", "Roboto:ital,wght@0,100;0,400;0,700;1,400"]
 # Google Site Verify

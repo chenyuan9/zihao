@@ -793,10 +793,17 @@
     var burgers = mainEl.querySelectorAll('.navbar-burger');
     var nav = mainEl.querySelector('nav');
     burgers.forEach(function (burger) {
-      burger.addEventListener('click', function () {
+      var toggleMenu = function () {
         var opened = burger.classList.toggle('nav--active');
         burger.setAttribute('aria-expanded', opened ? 'true' : 'false');
         if (nav) nav.classList.toggle('nav--active', opened);
+      };
+      burger.addEventListener('click', toggleMenu);
+      burger.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleMenu();
+        }
       });
     });
 
@@ -806,6 +813,12 @@
         if (btn.dataset.themeBound === '1') return;
         btn.dataset.themeBound = '1';
         btn.addEventListener('click', window.switchTheme, false);
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            window.switchTheme();
+          }
+        });
       });
     }
 
@@ -815,7 +828,9 @@
       window.mediumZoom(mainEl.querySelectorAll('div.post__content img'));
     }
 
-    if (typeof window.renderMathInElement === 'function') {
+    if (typeof window.renderBlogMath === 'function') {
+      window.renderBlogMath(mainEl);
+    } else if (typeof window.renderMathInElement === 'function') {
       try {
         window.renderMathInElement(mainEl);
       } catch (e) {}
