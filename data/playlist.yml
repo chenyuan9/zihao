@@ -2,6 +2,8 @@
 # 音频文件可直接放 static/audio/ 或上传到 Cloudflare R2（https://img.magiskxzy.org/audio/...）
 
 enabled: true
+# 默认音量（0.0 ~ 1.0，例如 0.5 表示 50%）
+volume: 0.5
 
 tracks:
   - title: "感官过载"

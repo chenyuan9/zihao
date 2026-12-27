@@ -389,6 +389,7 @@
 
   var PREF_PAUSED_KEY = 'magisk_mplayer_paused';
   var PREF_MUTED_KEY = 'magisk_mplayer_muted';
+  var PREF_VOLUME_KEY = 'magisk_mplayer_volume';
 
   function getPref(key) {
     try {
@@ -454,23 +455,71 @@
     var elPlayIcon = document.getElementById('mplayer-play-icon');
     var elMute = document.getElementById('mplayer-mute');
     var elMuteIcon = document.getElementById('mplayer-mute-icon');
+    var elVolWrap = document.getElementById('mplayer-vol-wrap');
+    var elVolSlider = document.getElementById('mplayer-vol-slider');
+    var elVolFill = document.getElementById('mplayer-vol-fill');
+    var elVolThumb = document.getElementById('mplayer-vol-thumb');
+
+    var parsedDefaultVol = parseFloat(root.dataset.volume);
+    var defaultVolume = Number.isFinite(parsedDefaultVol) ? Math.max(0, Math.min(1, parsedDefaultVol)) : 0.5;
+    var savedVolRaw = getPref(PREF_VOLUME_KEY);
+    var parsedSavedVol = savedVolRaw !== null ? parseFloat(savedVolRaw) : NaN;
+    var currentVolume = Number.isFinite(parsedSavedVol) ? Math.max(0, Math.min(1, parsedSavedVol)) : defaultVolume;
+    var lastNonZeroVolume = currentVolume > 0.01 ? currentVolume : defaultVolume;
 
     var queue = [];
     var queuePos = 0;
     var currentIndex = 0;
     var isPlaying = false;
-    var isMuted = getPref(PREF_MUTED_KEY) === '1';
+    var isMuted = getPref(PREF_MUTED_KEY) === '1' || currentVolume <= 0.001;
     var isSeeking = false;
     var lastPct = 0;
     var engine = null;
 
     function syncMuteUI() {
+      var effective = isMuted ? 0 : currentVolume;
+      var pct = Math.round(effective * 100);
       if (elMuteIcon) {
-        elMuteIcon.className = isMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+        if (effective <= 0.001) {
+          elMuteIcon.className = 'fas fa-volume-mute';
+        } else if (effective < 0.5) {
+          elMuteIcon.className = 'fas fa-volume-down';
+        } else {
+          elMuteIcon.className = 'fas fa-volume-up';
+        }
       }
       if (elMute) {
-        elMute.classList.toggle('is-muted', isMuted);
+        elMute.classList.toggle('is-muted', effective <= 0.001);
       }
+      if (elVolFill) {
+        elVolFill.style.height = pct + '%';
+      }
+      if (elVolThumb) {
+        elVolThumb.style.bottom = pct + '%';
+      }
+      if (elVolSlider) {
+        elVolSlider.setAttribute('aria-valuenow', String(pct));
+      }
+    }
+
+    function applyVolume(vol, persist) {
+      currentVolume = Math.max(0, Math.min(1, vol));
+      if (currentVolume > 0.01) {
+        lastNonZeroVolume = currentVolume;
+        isMuted = false;
+      } else {
+        isMuted = true;
+      }
+      if (engine) {
+        engine.setVolume(currentVolume);
+        engine.setVolume(currentVolume);
+      engine.setMuted(isMuted);
+      }
+      if (persist) {
+        setPref(PREF_VOLUME_KEY, currentVolume.toFixed(2));
+        setPref(PREF_MUTED_KEY, isMuted ? '1' : '0');
+      }
+      syncMuteUI();
     }
 
     function syncMobileButtons() {
@@ -570,6 +619,7 @@
           setPlayingUI(false);
         }
       });
+      engine.setVolume(currentVolume);
       engine.setMuted(isMuted);
 
       if (autoPlay) {
@@ -596,7 +646,7 @@
         disarmAutoplayUnlock();
         return;
       }
-      if (e && e.target && e.target.closest && e.target.closest('#mplayer-play, .mobile-bar__player, .mcard__play-btn')) {
+      if (e && e.target && e.target.closest && e.target.closest('#mplayer-play, .mobile-bar__player, .mcard__play-btn, .mplayer__vol-wrap')) {
         disarmAutoplayUnlock();
         return;
       }
@@ -654,11 +704,80 @@
     });
 
     elMute.addEventListener('click', function () {
-      isMuted = !isMuted;
+      if (isMuted || currentVolume <= 0.001) {
+        isMuted = false;
+        if (currentVolume <= 0.001) {
+          currentVolume = lastNonZeroVolume || defaultVolume;
+          setPref(PREF_VOLUME_KEY, currentVolume.toFixed(2));
+        }
+      } else {
+        isMuted = true;
+      }
       setPref(PREF_MUTED_KEY, isMuted ? '1' : '0');
-      if (engine) engine.setMuted(isMuted);
+      if (engine) {
+        engine.setVolume(currentVolume);
+        engine.setMuted(isMuted);
+      }
       syncMuteUI();
     });
+
+    if (elVolSlider && elVolWrap) {
+      var volDragging = false;
+      var volTrack = elVolSlider.querySelector('.mplayer__vol-track') || elVolSlider;
+
+      function volRatioFromClientY(clientY) {
+        var rect = volTrack.getBoundingClientRect();
+        if (rect.height <= 0) return currentVolume;
+        return Math.max(0, Math.min(1, (rect.bottom - clientY) / rect.height));
+      }
+
+      elVolSlider.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        volDragging = true;
+        elVolWrap.classList.add('is-dragging');
+        if (elVolSlider.setPointerCapture) {
+          try { elVolSlider.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        applyVolume(volRatioFromClientY(e.clientY), false);
+        e.preventDefault();
+      });
+
+      elVolSlider.addEventListener('pointermove', function (e) {
+        if (!volDragging) return;
+        applyVolume(volRatioFromClientY(e.clientY), false);
+      });
+
+      function finishVolDrag(e) {
+        if (!volDragging) return;
+        volDragging = false;
+        elVolWrap.classList.remove('is-dragging');
+        if (elVolSlider.releasePointerCapture && e && e.pointerId !== undefined) {
+          try { elVolSlider.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (e && typeof e.clientY === 'number') {
+          applyVolume(volRatioFromClientY(e.clientY), true);
+        } else {
+          applyVolume(currentVolume, true);
+        }
+      }
+
+      elVolSlider.addEventListener('pointerup', finishVolDrag);
+      elVolSlider.addEventListener('pointercancel', finishVolDrag);
+
+      elVolSlider.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        var base = isMuted ? 0 : currentVolume;
+        applyVolume(base + (e.key === 'ArrowUp' ? 0.05 : -0.05), true);
+        e.preventDefault();
+      });
+
+      elVolWrap.addEventListener('wheel', function (e) {
+        var base = isMuted ? 0 : currentVolume;
+        var delta = e.deltaY < 0 ? 0.05 : -0.05;
+        applyVolume(base + delta, true);
+        e.preventDefault();
+      }, { passive: false });
+    }
 
     bindProgressScrubber(elProgress, elProgressBar, {
       getEngine: function () { return engine; },
