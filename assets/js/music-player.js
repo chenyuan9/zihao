@@ -1118,6 +1118,19 @@
         var nextMain = doc.querySelector('main.wrapper__main');
         if (!nextMain) throw new Error('No main element');
 
+        /* If a new deploy updated fingerprinted JS bundles, do one full navigation to pick up new scripts */
+        var curLightboxScript = document.querySelector('script[src*="image-lightbox"]');
+        var nextLightboxScript = doc.querySelector('script[src*="image-lightbox"]');
+        var curPlayerScript = document.querySelector('script[src*="music-player"]');
+        var nextPlayerScript = doc.querySelector('script[src*="music-player"]');
+        if (
+          (curLightboxScript && nextLightboxScript && curLightboxScript.getAttribute('src') !== nextLightboxScript.getAttribute('src')) ||
+          (curPlayerScript && nextPlayerScript && curPlayerScript.getAttribute('src') !== nextPlayerScript.getAttribute('src'))
+        ) {
+          window.location.href = targetUrl.href;
+          return;
+        }
+
         mainEl.className = nextMain.className;
         mainEl.innerHTML = nextMain.innerHTML;
         var isArticle = nextMain.getAttribute('data-is-article') === 'true';

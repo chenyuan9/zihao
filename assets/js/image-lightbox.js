@@ -175,15 +175,16 @@
     if (!activeHistoryId && window.history && window.history.pushState) {
       lightboxSeq += 1;
       activeHistoryId = lightboxSeq;
+      var hashUrl = window.location.pathname + window.location.search + '#lightbox';
       window.history.pushState(
-        { lightbox: true, lightboxId: activeHistoryId, url: window.location.href },
+        { lightbox: true, lightboxId: activeHistoryId },
         document.title,
-        window.location.href
+        hashUrl
       );
     }
   }
 
-  function closeLightbox(fromPopState) {
+  function closeLightbox(fromHistory) {
     if (!overlay || !isOpen) return;
     isOpen = false;
     overlay.classList.remove('is-open');
@@ -194,23 +195,24 @@
       }
     }, 180);
 
-    if (!fromPopState && activeHistoryId && window.history && window.history.back) {
+    var expectedId = activeHistoryId;
+    activeHistoryId = 0;
+
+    if (!fromHistory && expectedId && window.history && window.history.back) {
       var curState = window.history.state;
-      var expectedId = activeHistoryId;
-      activeHistoryId = 0;
-      if (curState && curState.lightboxId === expectedId) {
+      var isLightboxEntry =
+        (curState && curState.lightboxId === expectedId) || window.location.hash === '#lightbox';
+      if (isLightboxEntry) {
         window.__lightboxClosingPop = true;
         window.history.back();
       }
-    } else {
-      activeHistoryId = 0;
     }
   }
 
-  window.addEventListener('popstate', function () {
-    if (isOpen && activeHistoryId) {
+  function handleHistoryChange() {
+    if (isOpen) {
       var curState = window.history && window.history.state;
-      if (curState && curState.lightboxId === activeHistoryId) {
+      if (activeHistoryId && curState && curState.lightboxId === activeHistoryId && window.location.hash === '#lightbox') {
         return;
       }
       activeHistoryId = 0;
@@ -222,7 +224,10 @@
       window.__lightboxClosingPop = false;
       markLightboxPop();
     }
-  });
+  }
+
+  window.addEventListener('popstate', handleHistoryChange);
+  window.addEventListener('hashchange', handleHistoryChange);
 
   function initImageLightbox(container) {
     var scope = container || document;
@@ -261,6 +266,9 @@
   };
 
   document.addEventListener('DOMContentLoaded', function () {
+    if (window.location.hash === '#lightbox' && window.history && window.history.replaceState) {
+      window.history.replaceState(window.history.state, document.title, window.location.pathname + window.location.search);
+    }
     initImageLightbox(document);
   });
 })();
