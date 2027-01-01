@@ -14,6 +14,15 @@
   var isOpen = false;
   var touchStartX = 0;
   var touchStartY = 0;
+  var lightboxSeq = 0;
+  var activeHistoryId = 0;
+
+  function markLightboxPop() {
+    window.__lightboxIgnorePop = true;
+    window.setTimeout(function () {
+      window.__lightboxIgnorePop = false;
+    }, 0);
+  }
 
   function ensureOverlay() {
     if (overlay) return;
@@ -162,9 +171,19 @@
       overlay.classList.add('is-open');
     });
     document.documentElement.classList.add('lightbox-open');
+
+    if (!activeHistoryId && window.history && window.history.pushState) {
+      lightboxSeq += 1;
+      activeHistoryId = lightboxSeq;
+      window.history.pushState(
+        { lightbox: true, lightboxId: activeHistoryId, url: window.location.href },
+        document.title,
+        window.location.href
+      );
+    }
   }
 
-  function closeLightbox() {
+  function closeLightbox(fromPopState) {
     if (!overlay || !isOpen) return;
     isOpen = false;
     overlay.classList.remove('is-open');
@@ -174,7 +193,36 @@
         overlay.setAttribute('hidden', '');
       }
     }, 180);
+
+    if (!fromPopState && activeHistoryId && window.history && window.history.back) {
+      var curState = window.history.state;
+      var expectedId = activeHistoryId;
+      activeHistoryId = 0;
+      if (curState && curState.lightboxId === expectedId) {
+        window.__lightboxClosingPop = true;
+        window.history.back();
+      }
+    } else {
+      activeHistoryId = 0;
+    }
   }
+
+  window.addEventListener('popstate', function () {
+    if (isOpen && activeHistoryId) {
+      var curState = window.history && window.history.state;
+      if (curState && curState.lightboxId === activeHistoryId) {
+        return;
+      }
+      activeHistoryId = 0;
+      markLightboxPop();
+      closeLightbox(true);
+      return;
+    }
+    if (window.__lightboxClosingPop) {
+      window.__lightboxClosingPop = false;
+      markLightboxPop();
+    }
+  });
 
   function initImageLightbox(container) {
     var scope = container || document;
@@ -208,6 +256,9 @@
   }
 
   window.initImageLightbox = initImageLightbox;
+  window.closeImageLightbox = function () {
+    closeLightbox(true);
+  };
 
   document.addEventListener('DOMContentLoaded', function () {
     initImageLightbox(document);

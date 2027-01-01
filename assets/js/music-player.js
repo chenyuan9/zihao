@@ -1072,6 +1072,9 @@
   }
 
   function navigateTo(url, pushState) {
+    if (typeof window.closeImageLightbox === 'function') {
+      window.closeImageLightbox();
+    }
     var mainEl = document.querySelector('main.wrapper__main');
     if (!mainEl) {
       window.location.href = url;
@@ -1161,6 +1164,9 @@
     });
 
     window.addEventListener('popstate', function () {
+      if (window.__lightboxIgnorePop || window.__lightboxClosingPop) {
+        return;
+      }
       var nextDocKey = window.location.pathname + window.location.search;
       if (nextDocKey === pjaxCurrentDocKey) {
         if (window.location.hash) {
