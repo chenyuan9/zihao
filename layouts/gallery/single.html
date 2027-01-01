@@ -1,0 +1,65 @@
+{{ define "main" }}
+  {{- $meta := partial "gallery-meta.html" . -}}
+  <div
+    class="post gallery-single {{ with .Site.Params.doNotLoadAnimations }}
+      .
+    {{ else }}
+      animated fadeInDown
+    {{ end }}"
+  >
+    <div class="gallery-single__nav">
+      <a class="gallery-single__back" href="{{ "gallery/" | relLangURL }}">← 返回 Gallery</a>
+    </div>
+
+    <div class="post__content gallery-single__content">
+      <header class="gallery-single__header">
+        <h1>{{ title .Title }}</h1>
+        <ul class="post__meta">
+          <li class="post__meta-item">
+            <em class="fas fa-calendar-day post__meta-icon"></em>
+            <span class="post__meta-text">{{ .Date.Format "2006-01-02" }}</span>
+          </li>
+          {{- if gt $meta.count 0 -}}
+            <li class="post__meta-item">
+              <em class="far fa-images post__meta-icon"></em>
+              <span class="post__meta-text">{{ $meta.count }} 张影像（点击查看大图）</span>
+            </li>
+          {{- end -}}
+          {{- if eq $meta.kind "photography" -}}
+            <li class="post__meta-item">
+              <em class="fas fa-camera-retro post__meta-icon"></em>
+              <span class="post__meta-text">摄影作品</span>
+            </li>
+          {{- else if eq $meta.kind "movie" -}}
+            <li class="post__meta-item">
+              <em class="fas fa-film post__meta-icon"></em>
+              <span class="post__meta-text">电影剧照</span>
+            </li>
+          {{- end -}}
+        </ul>
+      </header>
+
+      <div class="gallery-single__body">
+        {{ .Content }}
+      </div>
+    </div>
+
+    <script src="https://utteranc.es/client.js"
+      repo="chenyuan9/zihao"
+      issue-term="title"
+      theme="preferred-color-scheme"
+      crossorigin="anonymous"
+      async>
+    </script>
+
+    <div class="post__footer">
+      {{ with .Page.Params.Categories }}
+        {{ partial "taxonomy/categories.html" . }}
+      {{ end }}
+
+      {{ with .Page.Params.Tags }}
+        {{ partial "taxonomy/tags.html" . }}
+      {{ end }}
+    </div>
+  </div>
+{{ end }}

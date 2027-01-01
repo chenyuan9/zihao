@@ -1,0 +1,178 @@
+/* Diary vertical timeline */
+.diary-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.diary-year {
+  &__heading {
+    margin: 0 0 14px;
+    font-size: 2.1rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    font-variant-numeric: tabular-nums;
+
+    @include themed() {
+      color: t('primary');
+    }
+  }
+
+  &__list {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 4px 0 4px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      border-radius: 2px;
+
+      @include themed() {
+        background-color: t('primary-lighter');
+      }
+    }
+  }
+}
+
+.diary-entry {
+  position: relative;
+
+  &__dot {
+    position: absolute;
+    left: -23px;
+    top: 20px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-sizing: border-box;
+
+    @include themed() {
+      background-color: t('accent');
+      border: 2px solid t('info');
+    }
+  }
+
+  &__card {
+    padding: 16px 18px;
+    border-radius: 8px;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+
+    @include themed() {
+      background-color: t('surface');
+      border: 1px solid t('primary-lighter');
+    }
+
+    &:hover {
+      transform: translateX(2px);
+
+      @include themed() {
+        border-color: t('info');
+      }
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  &__date {
+    flex-shrink: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 7px;
+    border-radius: 4px;
+
+    @include themed() {
+      background-color: t('accent');
+      color: t('info');
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+
+    a {
+      text-decoration: none;
+
+      @include themed() {
+        color: t('primary');
+      }
+
+      &:hover {
+        @include themed() {
+          color: t('info');
+        }
+      }
+    }
+  }
+
+  &__excerpt {
+    margin: 10px 0 0;
+    font-size: 1.45rem;
+    line-height: 1.7;
+
+    @include themed() {
+      color: t('primary-light');
+    }
+  }
+
+  &__footer {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__tag {
+    font-size: 1.25rem;
+    text-decoration: none;
+
+    @include themed() {
+      color: t('primary-light');
+    }
+
+    &:hover {
+      @include themed() {
+        color: t('info');
+      }
+    }
+  }
+
+  &__more {
+    margin-left: auto;
+    font-size: 1.3rem;
+    text-decoration: none;
+
+    @include themed() {
+      color: t('info');
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

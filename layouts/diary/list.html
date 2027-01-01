@@ -1,0 +1,52 @@
+{{ define "main" }}
+  {{- $pages := .Pages.ByDate.Reverse -}}
+  <div class="section-page diary-page {{ with .Site.Params.doNotLoadAnimations }}.{{ else }}animated fadeInDown{{ end }}">
+    <header class="section-header">
+      <div class="section-header__row">
+        <h1 class="section-header__title">{{ .Title | default "Diary" }}</h1>
+        <span class="section-header__count">{{ len $pages }} 篇</span>
+      </div>
+      {{- with .Params.description -}}
+        <p class="section-header__desc">{{ . }}</p>
+      {{- end -}}
+    </header>
+
+    <div class="diary-timeline">
+      {{- range $pages.GroupByDate "2006" -}}
+        <section class="diary-year">
+          <h2 class="diary-year__heading">{{ .Key }}</h2>
+          <ol class="diary-year__list">
+            {{- range .Pages -}}
+              {{- $plain := .Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+              {{- $snippet := $plain | truncate 160 -}}
+              <li class="diary-entry">
+                <span class="diary-entry__dot" aria-hidden="true"></span>
+                <article class="diary-entry__card">
+                  <div class="diary-entry__header">
+                    <time class="diary-entry__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time>
+                    <h3 class="diary-entry__title">
+                      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                    </h3>
+                  </div>
+                  {{- with $snippet -}}
+                    <p class="diary-entry__excerpt">{{ . }}</p>
+                  {{- end -}}
+                  <div class="diary-entry__footer">
+                    {{- with .Params.tags -}}
+                      <div class="diary-entry__tags">
+                        {{- range . -}}
+                          <a class="diary-entry__tag" href="{{ (printf "/tags/%s/" (. | urlize)) | relLangURL }}">#{{ . }}</a>
+                        {{- end -}}
+                      </div>
+                    {{- end -}}
+                    <a class="diary-entry__more" href="{{ .RelPermalink }}">阅读全文 →</a>
+                  </div>
+                </article>
+              </li>
+            {{- end -}}
+          </ol>
+        </section>
+      {{- end -}}
+    </div>
+  </div>
+{{ end }}

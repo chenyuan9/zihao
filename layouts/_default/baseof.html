@@ -1,4 +1,4 @@
-{{- $isArticle := and .IsPage (or (in (slice "painters" "hackers" "iris" "post") .Type) (eq .Type .Site.Params.postSectionName)) -}}
+{{- $isArticle := and .IsPage (or (in (slice "blog" "diary" "gallery" "painters" "hackers" "iris" "post") .Type) (eq .Type .Site.Params.postSectionName)) -}}
 <!DOCTYPE html>
 <html
   dir="{{ .Site.Language.LanguageDirection | default "ltr" }}"

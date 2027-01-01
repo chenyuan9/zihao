@@ -1,0 +1,7 @@
+# Legacy section redirects (Cloudflare Pages / Netlify)
+/hackers/   /blog/     301
+/hackers    /blog/     301
+/painters/  /diary/    301
+/painters   /diary/    301
+/iris/      /gallery/  301
+/iris       /gallery/  301

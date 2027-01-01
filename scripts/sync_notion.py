@@ -31,8 +31,14 @@ from PIL import Image, ImageOps
 NOTION_API_BASE = "https://api.notion.com/v1"
 NOTION_VERSION = "2022-06-28"
 
-VALID_SECTIONS = {"painters", "hackers", "iris"}
-DEFAULT_SECTION = "painters"
+VALID_SECTIONS = {"blog", "diary", "gallery"}
+LEGACY_SECTION_MAP = {
+    "hackers": "blog",
+    "painters": "diary",
+    "iris": "gallery",
+}
+SCAN_SECTIONS = VALID_SECTIONS | set(LEGACY_SECTION_MAP)
+DEFAULT_SECTION = "blog"
 MAX_IMAGE_BYTES = 25 * 1024 * 1024  # 25 MB safety cap
 MAX_BLOCK_DEPTH = 12
 NOTION_MAX_RETRIES = 4
@@ -623,7 +629,7 @@ def render_blocks(
 def find_existing_notion_files(content_root: Path) -> dict[str, Path]:
     """Map notion_id -> existing markdown file path (only files managed by this script)."""
     mapping: dict[str, Path] = {}
-    for section in VALID_SECTIONS:
+    for section in SCAN_SECTIONS:
         sec_dir = content_root / section
         if not sec_dir.exists():
             continue
@@ -705,7 +711,10 @@ def main() -> int:
             continue
 
         sec_prop = props.get("Section", {}).get("select") or {}
-        section = (sec_prop.get("name") or DEFAULT_SECTION).strip().lower()
+        raw_section = (sec_prop.get("name") or DEFAULT_SECTION).strip().lower()
+        section = LEGACY_SECTION_MAP.get(raw_section, raw_section)
+        if raw_section in LEGACY_SECTION_MAP:
+            print(f"[INFO] Mapped legacy section '{raw_section}' -> '{section}' on '{title}'.")
         if section not in VALID_SECTIONS:
             print(f"[WARN] Unknown section '{section}' on '{title}', defaulting to '{DEFAULT_SECTION}'.")
             section = DEFAULT_SECTION

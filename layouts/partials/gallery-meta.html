@@ -1,0 +1,23 @@
+{{- $imgMatches := findRESubmatch `<img[^>]+src=["']([^"']+)["']` .Content -}}
+{{- $count := len $imgMatches -}}
+{{- $firstImg := "" -}}
+{{- if gt $count 0 -}}
+  {{- $firstImg = index (index $imgMatches 0) 1 -}}
+{{- end -}}
+{{- $thumb := .Params.thumbnail | default "" -}}
+{{- $isPlaceholder := or (eq $thumb "images/landscape.jpg") (eq $thumb "/images/landscape.jpg") -}}
+{{- $cover := "" -}}
+{{- if and $thumb (not $isPlaceholder) -}}
+  {{- $cover = $thumb | relURL -}}
+{{- else if $firstImg -}}
+  {{- $cover = $firstImg -}}
+{{- else if $thumb -}}
+  {{- $cover = $thumb | relURL -}}
+{{- end -}}
+{{- $kind := "other" -}}
+{{- if in (.Params.tags | default (slice)) "photography" -}}
+  {{- $kind = "photography" -}}
+{{- else if in (.Params.tags | default (slice)) "movie" -}}
+  {{- $kind = "movie" -}}
+{{- end -}}
+{{- return (dict "cover" $cover "count" $count "kind" $kind) -}}
