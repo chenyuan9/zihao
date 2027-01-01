@@ -12,7 +12,7 @@
   </div>
 
   {{- $writingPages := where .Site.RegularPages "Section" "in" (slice "blog" "diary") -}}
-  {{- $recentWriting := first 3 $writingPages.ByDate.Reverse -}}
+  {{- $recentWriting := first 5 $writingPages.ByDate.Reverse -}}
   {{- $galleryPages := where .Site.RegularPages "Section" "gallery" -}}
   {{- $recentGallery := first 4 $galleryPages.ByDate.Reverse -}}
 
