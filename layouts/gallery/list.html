@@ -1,0 +1,87 @@
+{{ define "main" }}
+  {{- $pages := .Pages.ByDate.Reverse -}}
+  {{- $totalPhotos := 0 -}}
+  {{- $photoAlbums := 0 -}}
+  {{- $movieAlbums := 0 -}}
+  {{- range $pages -}}
+    {{- $m := partial "gallery-meta.html" . -}}
+    {{- $totalPhotos = add $totalPhotos $m.count -}}
+    {{- if eq $m.kind "photography" -}}
+      {{- $photoAlbums = add $photoAlbums 1 -}}
+    {{- else if eq $m.kind "movie" -}}
+      {{- $movieAlbums = add $movieAlbums 1 -}}
+    {{- end -}}
+  {{- end -}}
+
+  <div class="section-page gallery-page {{ with .Site.Params.doNotLoadAnimations }}.{{ else }}animated fadeInDown{{ end }}" data-filter-scope="gallery">
+    <header class="section-header">
+      <div class="section-header__row">
+        <h1 class="section-header__title">{{ .Title | default "相册" }}</h1>
+        <span class="section-header__count">{{ len $pages }} 组 · {{ $totalPhotos }} 张影像</span>
+      </div>
+      {{- with .Params.description -}}
+        <p class="section-header__desc">{{ . }}</p>
+      {{- end -}}
+      {{- if and (gt $photoAlbums 0) (gt $movieAlbums 0) -}}
+        <div class="filter-bar" role="tablist" aria-label="画廊分类筛选">
+          <button type="button" class="filter-pill is-active" data-filter-value="all" role="tab" aria-selected="true">
+            全部 <span class="filter-pill__num">{{ len $pages }}</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter-value="photography" role="tab" aria-selected="false">
+            摄影 <span class="filter-pill__num">{{ $photoAlbums }}</span>
+          </button>
+          <button type="button" class="filter-pill" data-filter-value="movie" role="tab" aria-selected="false">
+            电影 <span class="filter-pill__num">{{ $movieAlbums }}</span>
+          </button>
+        </div>
+      {{- end -}}
+    </header>
+
+    <div class="gallery-grid">
+      {{- range $pages -}}
+        {{- $meta := partial "gallery-meta.html" . -}}
+        {{- $plain := .Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+        {{- $caption := "" -}}
+        {{- if and $plain (ne $plain "一些剧照：") -}}
+          {{- $caption = $plain | truncate 72 -}}
+        {{- end -}}
+        <article class="gallery-card" data-filter-item data-filter-keys="{{ $meta.kind }}">
+          <a class="gallery-card__link" href="{{ .RelPermalink }}">
+            <div class="gallery-card__media">
+              {{- if $meta.cover -}}
+                <img
+                  class="gallery-card__img"
+                  src="{{ $meta.cover }}"
+                  alt="{{ .Title }}"
+                  loading="lazy"
+                  decoding="async"
+                />
+              {{- else -}}
+                <div class="gallery-card__placeholder"><i class="far fa-image" aria-hidden="true"></i></div>
+              {{- end -}}
+              {{- if gt $meta.count 0 -}}
+                <span class="gallery-card__count">
+                  <i class="far fa-images" aria-hidden="true"></i> {{ $meta.count }}
+                </span>
+              {{- end -}}
+            </div>
+            <div class="gallery-card__body">
+              <h2 class="gallery-card__title">{{ .Title }}</h2>
+              <div class="gallery-card__meta">
+                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+                {{- if eq $meta.kind "photography" -}}
+                  <span class="gallery-card__kind">摄影</span>
+                {{- else if eq $meta.kind "movie" -}}
+                  <span class="gallery-card__kind">电影</span>
+                {{- end -}}
+              </div>
+              {{- with $caption -}}
+                <p class="gallery-card__caption">{{ . }}</p>
+              {{- end -}}
+            </div>
+          </a>
+        </article>
+      {{- end -}}
+    </div>
+  </div>
+{{ end }}

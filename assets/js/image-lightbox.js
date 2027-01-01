@@ -178,10 +178,12 @@
 
   function initImageLightbox(container) {
     var scope = container || document;
-    var rawImgs = scope.querySelectorAll('div.post__content img');
+    var rawImgs = scope.querySelectorAll('div.post__content img, .gallery-single__body img');
     var imgs = [];
+    var seen = new Set();
     rawImgs.forEach(function (img) {
-      if (img.closest('.mcard')) return;
+      if (seen.has(img) || img.closest('.mcard')) return;
+      seen.add(img);
       imgs.push(img);
     });
     if (!imgs.length) return;

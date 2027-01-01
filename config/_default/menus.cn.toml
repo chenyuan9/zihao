@@ -5,30 +5,29 @@
   url = "/"
 
   [[main]]
-  name = "云门"
+  name = "博客"
   weight = 200
-  identifier = "painters"
-  url = "/painters/"
-  
-  
-  [[main]]
-  name = "兰台"
-  weight = 300
-  identifier = "hackers"
-  url = "/hackers/"
-  
-  [[main]]
-  name = "遐园"
-  weight = 400
-  identifier = "iris"
-  url = "/iris/"
+  identifier = "blog"
+  url = "/blog/"
 
-   [[main]]
-  name = "关于"
+  [[main]]
+  name = "日志"
+  weight = 300
+  identifier = "diary"
+  url = "/diary/"
+
+  [[main]]
+  name = "相册"
+  weight = 400
+  identifier = "gallery"
+  url = "/gallery/"
+
+  [[main]]
+  name = "发散域"
   weight = 500
   identifier = "about"
   url = "/about/"
-  
+
   [[footer]]
   name = "迹"
   weight = 1

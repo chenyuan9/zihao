@@ -1,0 +1,108 @@
+{{ define "main" }}
+  {{- $isArticle := or (in (slice "blog" "diary" "gallery" "painters" "hackers" "iris" "post") .Type) (eq .Type .Site.Params.postSectionName) -}}
+  <div
+    class="post {{ with .Site.Params.doNotLoadAnimations }}
+      .
+    {{ else }}
+      animated fadeInDown
+    {{ end }}"
+  >
+    {{ if .Params.thumbnail }}
+      <div class="post__thumbnail-wrapper">
+        <img class="post__thumbnail" src="{{ .Params.thumbnail | relURL }}" alt="Thumbnail image" />
+      </div>
+    {{ end }}
+    <div class="post__content">
+      <h1>{{ title .Title }}</h1>
+      {{ if $isArticle }}
+        <ul class="post__meta">
+          <li class="post__meta-item">
+            <em class="fas fa-calendar-day post__meta-icon"></em>
+            <span class="post__meta-text">{{ .Date.Format "2006-01-02" }}</span>
+          </li>
+          <li class="post__meta-item">
+            <em class="fas fa-pen-nib post__meta-icon"></em>
+            <span class="post__meta-text">{{ .WordCount }} 字</span>
+          </li>
+          <li class="post__meta-item">
+            <em class="fas fa-stopwatch post__meta-icon"></em>
+            <span class="post__meta-text">约 {{ .ReadingTime }} 分钟</span>
+          </li>
+        </ul>
+      {{ end }}
+
+      {{- partial "expirationnote.html" . -}}
+
+      {{- if (eq .Params.toc true) -}}
+        {{- partial "toc.html" . -}}
+      {{- end -}}
+
+      {{ .Content }}
+
+      {{- if isset .Params "series" -}}
+        {{- partial "series.html" . -}}
+      {{- end -}}
+
+      {{- if (eq .Site.Params.relatedPosts true) -}}
+        {{- partial "related.html" . -}}
+      {{- end -}}
+
+      {{- if (eq .Params.contact true) -}}
+        {{- partial "contact.html" . -}}
+      {{- end -}}
+
+      {{- if (eq .Site.Params.mermaid.enable true) -}}
+        {{- partial "mermaid.html" . -}}
+      {{- end -}}
+    </div>
+      <script src="https://utteranc.es/client.js"
+        repo="chenyuan9/zihao"
+        issue-term="title"
+        theme="preferred-color-scheme"
+        crossorigin="anonymous"
+        async>
+      </script>
+    <div class="post__footer">
+      {{ with .Page.Params.Categories }}
+        {{ partial "taxonomy/categories.html" . }}
+      {{ end }}
+
+      {{ with .Page.Params.Tags }}
+        {{ partial "taxonomy/tags.html" . }}
+      {{ end }}
+    </div>
+
+    {{ if and $isArticle (ne .Page.Params.disableComments true) }}
+      {{- if .Site.Config.Services.Disqus.Shortname -}}
+        <div id="comment">
+          <h2>{{ i18n "comments" }}</h2>
+          {{ template "_internal/disqus.html" . }}
+        </div>
+      {{- end -}}
+      {{- if .Site.Params.utterances.repo -}}
+        <div id="comment">
+          <h2>{{ i18n "comments" }}</h2>
+          {{ partial "comments/utterances.html" . }}
+        </div>
+      {{- end -}}
+      {{- if .Site.Params.giscus.repo -}}
+        <div id="comment">
+          <h2>{{ i18n "comments" }}</h2>
+          {{ partial "comments/giscus.html" . }}
+        </div>
+      {{- end -}}
+      {{- if .Site.Params.CommentoURL -}}
+        <div id="comment">
+          <h2>{{ i18n "comments" }}</h2>
+          {{ partial "comments/commento.html" . }}
+        </div>
+      {{- end -}}
+      {{- if .Site.Params.gitalk.repo -}}
+        <div id="comment">
+          <h2>{{ i18n "comments" }}</h2>
+          {{ partial "comments/gitalk.html" . }}
+        </div>
+      {{- end -}}
+    {{ end }}
+  </div>
+{{ end }}

@@ -1,33 +1,33 @@
   [[main]]
-  name = "Home"
+  name = "主页"
   identifier = "home"
   weight = 100
   url = "/"
 
   [[main]]
-  name = "Painters"
+  name = "博客"
   weight = 200
-  identifier = "painters"
-  url = "/painters/"
-  
+  identifier = "blog"
+  url = "/blog/"
+
   [[main]]
-  name = "Hackers"
+  name = "日志"
   weight = 300
-  identifier = "hackers"
-  url = "/hackers/"
-  
-   [[main]]
-  name = "Iris"
+  identifier = "diary"
+  url = "/diary/"
+
+  [[main]]
+  name = "相册"
   weight = 400
-  identifier = "iris"
-  url = "/iris/"
-  
-   [[main]]
-  name = "about"
+  identifier = "gallery"
+  url = "/gallery/"
+
+  [[main]]
+  name = "发散域"
   weight = 500
   identifier = "about"
   url = "/about/"
-  
+
   [[footer]]
   name = "imprint"
   weight = 1

@@ -907,6 +907,39 @@
     });
   }
 
+  /* ---------- 2b. Client-side Section Filter Pills (Blog / Gallery) ---------- */
+  function initSectionFilters(container) {
+    var scope = container || document;
+    var sections = scope.querySelectorAll('[data-filter-scope]');
+    sections.forEach(function (sec) {
+      if (sec.dataset.filterBound === '1') return;
+      sec.dataset.filterBound = '1';
+      var buttons = sec.querySelectorAll('.filter-pill[data-filter-value]');
+      var items = sec.querySelectorAll('[data-filter-item]');
+      if (!buttons.length || !items.length) return;
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = (btn.getAttribute('data-filter-value') || 'all').toLowerCase();
+          buttons.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          items.forEach(function (item) {
+            if (target === 'all') {
+              item.classList.remove('is-filtered-out');
+              return;
+            }
+            var keys = (item.getAttribute('data-filter-keys') || '').toLowerCase().split(',');
+            var match = keys.indexOf(target) !== -1;
+            item.classList.toggle('is-filtered-out', !match);
+          });
+        });
+      });
+    });
+  }
+
   /* ---------- 3. Seamless PJAX Navigation (keep sidebar player alive) ---------- */
   function rebindMainContent(mainEl) {
     var burgers = mainEl.querySelectorAll('.navbar-burger');
@@ -968,6 +1001,7 @@
     });
 
     initInlinePlayers(mainEl);
+    initSectionFilters(mainEl);
     if (typeof window.__mplayerBindMobile === 'function') {
       window.__mplayerBindMobile(mainEl);
     }
@@ -1142,6 +1176,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     initSidebarPlayer();
     initInlinePlayers(document);
+    initSectionFilters(document);
     initSeamlessNav();
   });
 })();

@@ -30,7 +30,7 @@
 
 1. 在 Notion 数据库 **「紫皞博客 · Blog CMS」** 新建页面写作：
    - **Title**：文章标题
-   - **Section**：选择栏目 `painters`（云门）/ `hackers`（兰台）/ `iris`（遐园）
+   - **Section**：选择栏目 `blog`（博客）/ `diary`（日志）/ `gallery`（相册）；为兼容旧配置，`hackers` → `blog`、`painters` → `diary`、`iris` → `gallery` 会自动映射
    - **Slug**：英文 URL 文件名（如 `my-first-post`，留空会自动生成短码）
    - **Status**：平时写草稿保持 `Idea` / `Draft`，准备上线时改为 **`Published`**
    - **Thumbnail / Page Cover**：可选，图片会自动转 WebP 存到 R2

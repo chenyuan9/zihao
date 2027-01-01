@@ -1,0 +1,85 @@
+{{ define "main" }}
+  {{- $pages := .Pages.ByDate.Reverse -}}
+  {{- $cats := slice -}}
+  {{- range $pages -}}
+    {{- range (.Params.categories | default (slice)) -}}
+      {{- if not (in $cats .) -}}
+        {{- $cats = $cats | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  <div class="section-page blog-page {{ with .Site.Params.doNotLoadAnimations }}.{{ else }}animated fadeInDown{{ end }}" data-filter-scope="blog">
+    <header class="section-header">
+      <div class="section-header__row">
+        <h1 class="section-header__title">{{ .Title | default "博客" }}</h1>
+        <span class="section-header__count">{{ len $pages }} 篇</span>
+      </div>
+      {{- with .Params.description -}}
+        <p class="section-header__desc">{{ . }}</p>
+      {{- end -}}
+      {{- if gt (len $cats) 1 -}}
+        <div class="filter-bar" role="tablist" aria-label="文章分类筛选">
+          <button type="button" class="filter-pill is-active" data-filter-value="all" role="tab" aria-selected="true">
+            全部 <span class="filter-pill__num">{{ len $pages }}</span>
+          </button>
+          {{- range $cat := $cats -}}
+            {{- $catCount := 0 -}}
+            {{- range $pages -}}
+              {{- if in (.Params.categories | default (slice)) $cat -}}
+                {{- $catCount = add $catCount 1 -}}
+              {{- end -}}
+            {{- end -}}
+            <button type="button" class="filter-pill" data-filter-value="{{ $cat | lower }}" role="tab" aria-selected="false">
+              {{- if eq ($cat | lower) "tech" -}}技术{{- else if eq ($cat | lower) "essay" -}}随笔{{- else -}}{{ $cat }}{{- end -}}
+              <span class="filter-pill__num">{{ $catCount }}</span>
+            </button>
+          {{- end -}}
+        </div>
+      {{- end -}}
+    </header>
+
+    <div class="blog-list">
+      {{- range $pages -}}
+        {{- $catList := slice -}}
+        {{- range (.Params.categories | default (slice)) -}}
+          {{- $catList = $catList | append (. | lower) -}}
+        {{- end -}}
+        {{- $excerpt := "" -}}
+        {{- if .Params.description -}}
+          {{- $excerpt = .Params.description -}}
+        {{- else -}}
+          {{- $plain := .Plain | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+          {{- $excerpt = $plain | truncate 130 -}}
+        {{- end -}}
+        <article class="blog-card" data-filter-item data-filter-keys="{{ delimit $catList "," }}">
+          <div class="blog-card__meta">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+            <span class="blog-card__sep">·</span>
+            <span>{{ .WordCount }} 字</span>
+            <span class="blog-card__sep">·</span>
+            <span>约 {{ .ReadingTime }} 分钟</span>
+            {{- range (.Params.categories | default (slice)) -}}
+              <span class="blog-card__cat">
+                {{- if eq (. | lower) "tech" -}}技术{{- else if eq (. | lower) "essay" -}}随笔{{- else -}}{{ . }}{{- end -}}
+              </span>
+            {{- end -}}
+          </div>
+          <h2 class="blog-card__title">
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          </h2>
+          {{- with $excerpt -}}
+            <p class="blog-card__excerpt">{{ . }}</p>
+          {{- end -}}
+          {{- with .Params.tags -}}
+            <div class="blog-card__tags">
+              {{- range . -}}
+                <a class="blog-card__tag" href="{{ (printf "/tags/%s/" (. | urlize)) | relLangURL }}">#{{ . }}</a>
+              {{- end -}}
+            </div>
+          {{- end -}}
+        </article>
+      {{- end -}}
+    </div>
+  </div>
+{{ end }}
