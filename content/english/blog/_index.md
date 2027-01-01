@@ -1,5 +1,5 @@
 ---
-title: "Blog"
+title: "博客"
 description: "技术复盘、算法研究与深度随笔。"
 aliases:
   - /posts/

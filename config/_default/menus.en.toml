@@ -1,29 +1,29 @@
   [[main]]
-  name = "Home"
+  name = "主页"
   identifier = "home"
   weight = 100
   url = "/"
 
   [[main]]
-  name = "Blog"
+  name = "博客"
   weight = 200
   identifier = "blog"
   url = "/blog/"
 
   [[main]]
-  name = "Diary"
+  name = "日志"
   weight = 300
   identifier = "diary"
   url = "/diary/"
 
   [[main]]
-  name = "Gallery"
+  name = "相册"
   weight = 400
   identifier = "gallery"
   url = "/gallery/"
 
   [[main]]
-  name = "About"
+  name = "发散域"
   weight = 500
   identifier = "about"
   url = "/about/"

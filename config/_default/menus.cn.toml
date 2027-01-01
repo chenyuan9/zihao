@@ -11,19 +11,19 @@
   url = "/blog/"
 
   [[main]]
-  name = "日记"
+  name = "日志"
   weight = 300
   identifier = "diary"
   url = "/diary/"
 
   [[main]]
-  name = "画廊"
+  name = "相册"
   weight = 400
   identifier = "gallery"
   url = "/gallery/"
 
   [[main]]
-  name = "关于"
+  name = "发散域"
   weight = 500
   identifier = "about"
   url = "/about/"

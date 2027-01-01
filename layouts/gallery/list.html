@@ -16,7 +16,7 @@
   <div class="section-page gallery-page {{ with .Site.Params.doNotLoadAnimations }}.{{ else }}animated fadeInDown{{ end }}" data-filter-scope="gallery">
     <header class="section-header">
       <div class="section-header__row">
-        <h1 class="section-header__title">{{ .Title | default "Gallery" }}</h1>
+        <h1 class="section-header__title">{{ .Title | default "相册" }}</h1>
         <span class="section-header__count">{{ len $pages }} 组 · {{ $totalPhotos }} 张影像</span>
       </div>
       {{- with .Params.description -}}
@@ -28,10 +28,10 @@
             全部 <span class="filter-pill__num">{{ len $pages }}</span>
           </button>
           <button type="button" class="filter-pill" data-filter-value="photography" role="tab" aria-selected="false">
-            摄影 / Photography <span class="filter-pill__num">{{ $photoAlbums }}</span>
+            摄影 <span class="filter-pill__num">{{ $photoAlbums }}</span>
           </button>
           <button type="button" class="filter-pill" data-filter-value="movie" role="tab" aria-selected="false">
-            电影 / Movie <span class="filter-pill__num">{{ $movieAlbums }}</span>
+            电影 <span class="filter-pill__num">{{ $movieAlbums }}</span>
           </button>
         </div>
       {{- end -}}

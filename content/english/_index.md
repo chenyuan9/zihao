@@ -1,5 +1,5 @@
 ---
-title: Homepage
+title: 主页
 disable_math: true
 disable_highlight: true
 ---

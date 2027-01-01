@@ -20,10 +20,10 @@
     {{- if gt (len $recentWriting) 0 -}}
       <section class="home-section" aria-label="最新动态">
         <div class="home-section__header">
-          <h2 class="home-section__title">Recent Writing</h2>
+          <h2 class="home-section__title">最新动态</h2>
           <div class="home-section__links">
-            <a class="home-section__more" href="{{ "blog/" | relLangURL }}">Blog →</a>
-            <a class="home-section__more" href="{{ "diary/" | relLangURL }}">Diary →</a>
+            <a class="home-section__more" href="{{ "blog/" | relLangURL }}">博客 →</a>
+            <a class="home-section__more" href="{{ "diary/" | relLangURL }}">日志 →</a>
           </div>
         </div>
         <ul class="home-writing__list">
@@ -38,7 +38,7 @@
             <li class="home-writing__item">
               <div class="home-writing__top">
                 <span class="home-writing__badge home-writing__badge--{{ .Section }}">
-                  {{- if eq .Section "blog" -}}Blog{{- else -}}Diary{{- end -}}
+                  {{- if eq .Section "blog" -}}博客{{- else -}}日志{{- end -}}
                 </span>
                 <a class="home-writing__title" href="{{ .RelPermalink }}">{{ .Title }}</a>
                 <time class="home-writing__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
@@ -55,9 +55,9 @@
     {{- if gt (len $recentGallery) 0 -}}
       <section class="home-section" aria-label="画廊精选">
         <div class="home-section__header">
-          <h2 class="home-section__title">Selected Gallery</h2>
+          <h2 class="home-section__title">精选相册</h2>
           <div class="home-section__links">
-            <a class="home-section__more" href="{{ "gallery/" | relLangURL }}">Gallery →</a>
+            <a class="home-section__more" href="{{ "gallery/" | relLangURL }}">相册 →</a>
           </div>
         </div>
         <div class="gallery-grid gallery-grid--home">

@@ -12,7 +12,7 @@
   <div class="section-page blog-page {{ with .Site.Params.doNotLoadAnimations }}.{{ else }}animated fadeInDown{{ end }}" data-filter-scope="blog">
     <header class="section-header">
       <div class="section-header__row">
-        <h1 class="section-header__title">{{ .Title | default "Blog" }}</h1>
+        <h1 class="section-header__title">{{ .Title | default "博客" }}</h1>
         <span class="section-header__count">{{ len $pages }} 篇</span>
       </div>
       {{- with .Params.description -}}
@@ -31,7 +31,7 @@
               {{- end -}}
             {{- end -}}
             <button type="button" class="filter-pill" data-filter-value="{{ $cat | lower }}" role="tab" aria-selected="false">
-              {{- if eq ($cat | lower) "tech" -}}技术 / Tech{{- else if eq ($cat | lower) "essay" -}}随笔 / Essay{{- else -}}{{ $cat }}{{- end -}}
+              {{- if eq ($cat | lower) "tech" -}}技术{{- else if eq ($cat | lower) "essay" -}}随笔{{- else -}}{{ $cat }}{{- end -}}
               <span class="filter-pill__num">{{ $catCount }}</span>
             </button>
           {{- end -}}
@@ -60,7 +60,9 @@
             <span class="blog-card__sep">·</span>
             <span>约 {{ .ReadingTime }} 分钟</span>
             {{- range (.Params.categories | default (slice)) -}}
-              <span class="blog-card__cat">{{ . }}</span>
+              <span class="blog-card__cat">
+                {{- if eq (. | lower) "tech" -}}技术{{- else if eq (. | lower) "essay" -}}随笔{{- else -}}{{ . }}{{- end -}}
+              </span>
             {{- end -}}
           </div>
           <h2 class="blog-card__title">

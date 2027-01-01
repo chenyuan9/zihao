@@ -3,7 +3,7 @@
   <div class="section-page diary-page {{ with .Site.Params.doNotLoadAnimations }}.{{ else }}animated fadeInDown{{ end }}">
     <header class="section-header">
       <div class="section-header__row">
-        <h1 class="section-header__title">{{ .Title | default "Diary" }}</h1>
+        <h1 class="section-header__title">{{ .Title | default "日志" }}</h1>
         <span class="section-header__count">{{ len $pages }} 篇</span>
       </div>
       {{- with .Params.description -}}
