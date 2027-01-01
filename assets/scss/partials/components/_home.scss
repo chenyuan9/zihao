@@ -178,6 +178,8 @@
   }
 
   &__item {
+    position: relative;
+    cursor: pointer;
     padding: 14px 16px;
     border-radius: 8px;
     transition: transform 0.16s ease, border-color 0.16s ease;
@@ -192,6 +194,12 @@
 
       @include themed() {
         border-color: t('info');
+      }
+
+      .home-writing__title {
+        @include themed() {
+          color: t('info');
+        }
       }
     }
   }
@@ -230,6 +238,13 @@
       color: t('primary');
     }
 
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
     &:hover {
       @include themed() {
         color: t('info');
@@ -266,6 +281,8 @@
 }
 
 .blog-card {
+  position: relative;
+  cursor: pointer;
   padding: 20px 22px;
   border-radius: 8px;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
@@ -281,6 +298,12 @@
     @include themed() {
       border-color: t('info');
       box-shadow: t('shadow');
+    }
+
+    .blog-card__title a {
+      @include themed() {
+        color: t('info');
+      }
     }
   }
 
@@ -329,6 +352,13 @@
         color: t('primary');
       }
 
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+
       &:hover {
         @include themed() {
           color: t('info');
@@ -355,6 +385,8 @@
   }
 
   &__tag {
+    position: relative;
+    z-index: 2;
     font-size: 1.25rem;
     text-decoration: none;
     opacity: 0.85;
