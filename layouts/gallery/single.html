@@ -11,6 +11,12 @@
       <a class="gallery-single__back" href="{{ "gallery/" | relLangURL }}">← 返回相册</a>
     </div>
 
+    {{ if .Params.thumbnail }}
+      <div class="post__thumbnail-wrapper">
+        <img class="post__thumbnail" src="{{ .Params.thumbnail | relURL }}" alt="{{ .Title }}" />
+      </div>
+    {{ end }}
+
     <div class="post__content gallery-single__content">
       <header class="gallery-single__header">
         <h1>{{ title .Title }}</h1>
@@ -22,7 +28,7 @@
           {{- if gt $meta.count 0 -}}
             <li class="post__meta-item">
               <em class="far fa-images post__meta-icon"></em>
-              <span class="post__meta-text">{{ $meta.count }} 张影像（点击查看大图）</span>
+              <span class="post__meta-text">{{ $meta.count }} 张影像</span>
             </li>
           {{- end -}}
           {{- if eq $meta.kind "photography" -}}
