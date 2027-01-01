@@ -18,9 +18,9 @@
 
   <div class="home-hub {{ with .Site.Params.doNotLoadAnimations }}.{{ else }}animated fadeInDown{{ end }}">
     {{- if gt (len $recentWriting) 0 -}}
-      <section class="home-section" aria-label="动态">
+      <section class="home-section" aria-label="札记">
         <div class="home-section__header">
-          <h2 class="home-section__title">动态</h2>
+          <h2 class="home-section__title">札记</h2>
           <div class="home-section__links">
             <a class="home-section__more" href="{{ "blog/" | relLangURL }}">博客 →</a>
             <a class="home-section__more" href="{{ "diary/" | relLangURL }}">日志 →</a>
@@ -53,9 +53,9 @@
     {{- end -}}
 
     {{- if gt (len $recentGallery) 0 -}}
-      <section class="home-section" aria-label="相册">
+      <section class="home-section" aria-label="衔燿">
         <div class="home-section__header">
-          <h2 class="home-section__title">相册</h2>
+          <h2 class="home-section__title">衔燿</h2>
           <div class="home-section__links">
             <a class="home-section__more" href="{{ "gallery/" | relLangURL }}">全部 →</a>
           </div>
