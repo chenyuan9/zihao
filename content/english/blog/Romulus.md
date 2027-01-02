@@ -9,6 +9,7 @@ aliases:
   - "/painters/romulus/"
 categories:
   - "Essay"
+thumbnail: "images/romulus-cover.webp"
 ---
 
 <!--more-->
